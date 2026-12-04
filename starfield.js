@@ -158,29 +158,24 @@ function initAntigravityField(canvas) {
 
       gl_Position = vec4(ndc, 0.0, 1.0);
 
-      // 7-color prismatic rainbow hue driven by 3D angle around cursor + gentle space flow
+      // Subtle crystal-like 7-color prismatic shimmer ONLY where cursor passes;
+      // calm minimalist monochrome silver-white everywhere else!
       float cursorAngle = atan(delta.y, delta.x + 0.0001) / 6.2831853;
-      float rainbowPhase = cursorAngle + dist * 1.15 - uTime * 0.32 + hueOffset * 0.35;
-      vec3 rainbow = spectrum7(rainbowPhase);
+      float rainbowPhase = cursorAngle + dist * 1.15 - uTime * 0.28 + hueOffset * 0.35;
+      vec3 rainbow = mix(spectrum7(rainbowPhase), vec3(1.0), 0.22);
 
-      // Calm cosmic titanium-blue resting tint -> erupts into full 7-color Antigravity spectrum near cursor!
-      vec3 calmTint = mix(
-        vec3(0.50, 0.62, 0.88),
-        spectrum7(hueOffset + uScroll * 0.55 + uTime * 0.055),
-        isAmbient < 0.5 ? 0.68 : 0.34
-      );
-
-      float energy = clamp(influence * (1.2 + speedBoost * 0.65), 0.0, 1.0);
-      vColor = mix(calmTint, rainbow, smoothstep(0.01, 0.38, energy));
+      vec3 calmSilver = vec3(0.76, 0.79, 0.85);
+      float energy = clamp(influence * (1.1 + speedBoost * 0.55), 0.0, 1.0);
+      vColor = mix(calmSilver, rainbow, smoothstep(0.06, 0.52, energy));
       vEnergy = energy;
 
-      // Crisp depth attenuation & glowing size lift on mouse hover
-      float depthFade = smoothstep(4.6, 1.25, finalZ);
-      float baseAlpha = isAmbient < 0.5 ? 0.68 : 0.38;
-      vAlpha = clamp((baseAlpha + energy * 0.42) * depthFade, 0.0, 1.0);
+      // Clean restrained alpha at rest, crisp luminous glow on cursor sweep
+      float depthFade = smoothstep(4.6, 1.3, finalZ);
+      float baseAlpha = isAmbient < 0.5 ? 0.36 : 0.18;
+      vAlpha = clamp((baseAlpha + energy * 0.58) * depthFade, 0.0, 0.94);
 
-      float sizePx = baseSize * finalInvZ * (1.22 + energy * 1.55 + coreHalo * 0.55) * uDpr;
-      gl_PointSize = clamp(sizePx, 1.6, 26.0);
+      float sizePx = baseSize * finalInvZ * (1.0 + energy * 1.35 + coreHalo * 0.45) * uDpr;
+      gl_PointSize = clamp(sizePx, 1.4, 22.0);
     }
   `;
 
