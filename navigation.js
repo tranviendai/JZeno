@@ -5,6 +5,10 @@ const narrow = matchMedia("(max-width: 54rem)");
 const animated = matchMedia("(prefers-reduced-motion: no-preference)");
 const links = [...navigation.querySelectorAll("a")];
 const sections = links.map((link) => document.querySelector(link.hash));
+
+const railLinks = [...document.querySelectorAll(".chapter-rail a")];
+const railSections = railLinks.map((link) => document.querySelector(link.hash));
+
 let expanded = false;
 let pending = false;
 
@@ -33,21 +37,29 @@ function syncLayout() {
   toggle.hidden = !narrow.matches;
 }
 
-function updateActiveLink() {
-  pending = false;
-  const edge = header.getBoundingClientRect().bottom + 125;
+function syncIndicator(targetLinks, targetSections) {
+  const edge = header.getBoundingClientRect().bottom + 140;
   let current = -1;
-  for (let index = 0; index < sections.length; index++) {
-    if (sections[index].getBoundingClientRect().top <= edge) current = index;
+  for (let index = 0; index < targetSections.length; index++) {
+    const section = targetSections[index];
+    if (section && section.getBoundingClientRect().top <= edge) current = index;
   }
   const root = document.documentElement;
-  if (window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 3) {
-    current = links.length - 1;
+  if (window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 4) {
+    current = targetLinks.length - 1;
   }
-  links.forEach((link, index) => {
+  if (current === -1 && targetLinks === railLinks) current = 0;
+
+  targetLinks.forEach((link, index) => {
     if (index === current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
+}
+
+function updateActiveLink() {
+  pending = false;
+  syncIndicator(links, sections);
+  syncIndicator(railLinks, railSections);
 }
 
 function queueActiveLink() {

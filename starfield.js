@@ -1,19 +1,32 @@
 const canvas = document.querySelector("#starfield");
-const context = canvas.getContext("2d");
+const context = canvas?.getContext("2d");
 
 if (context) startStarfield();
 
 function startStarfield() {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  const colors = ["#ff8a43", "#ffb069", "#ffce9f"];
-  const pointer = { x: 0, y: 0, active: false };
-  let particles = [];
-  let connections = [];
+  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false };
+  const DEPTH = 1100;
+  let stars = [];
   let width = 0;
   let height = 0;
   let frame = 0;
   let previousTime = 0;
-  let motionTime = 0;
+  const currentRgb = [255, 138, 67];
+
+  function createStar(randomZ = true) {
+    const spreadX = Math.max(width, 1000) * 1.45;
+    const spreadY = Math.max(height, 750) * 1.45;
+    return {
+      x: (Math.random() - 0.5) * spreadX,
+      y: (Math.random() - 0.5) * spreadY,
+      z: randomZ ? 90 + Math.random() * (DEPTH - 90) : DEPTH,
+      prevZ: DEPTH,
+      size: 0.7 + Math.random() * 1.35,
+      twinkle: Math.random() * Math.PI * 2,
+      warmth: Math.random(),
+    };
+  }
 
   function resize() {
     width = window.innerWidth;
@@ -23,82 +36,114 @@ function startStarfield() {
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    const columns = Math.min(28, Math.max(4, Math.ceil(width / 100)));
-    const rows = Math.min(18, Math.max(4, Math.ceil(height / 94)));
-    particles = Array.from({ length: columns * rows }, (_, index) => ({
-      homeX: (index % columns + 0.15 + Math.random() * 0.7) * width / columns,
-      homeY: (Math.floor(index / columns) + 0.15 + Math.random() * 0.7) * height / rows,
-      depthPhase: Math.random(),
-      offsetX: 0,
-      offsetY: 0,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.00035 + Math.random() * 0.0005,
-      drift: 3 + Math.random() * 10,
-      size: 0.8 + Math.random() * 1.12,
-      color: colors[index % colors.length],
-      luminance: 0.26 + Math.random() * 0.41,
-    }));
-    connections = [];
-    for (let index = 0; index < particles.length; index++) {
-      const column = index % columns;
-      const nextRow = index + columns;
-      if (column < columns - 1) connections.push([particles[index], particles[index + 1]]);
-      if (nextRow >= particles.length) continue;
-      connections.push([particles[index], particles[nextRow]]);
-    }
+    const count = Math.min(180, Math.max(70, Math.round((width * height) / 9200)));
+    stars = Array.from({ length: count }, () => createStar(true));
     draw(0);
   }
 
   function draw(elapsed) {
     context.clearRect(0, 0, width, height);
-    const radius = Math.min(265, width * 0.52);
-    const follow = 1 - Math.exp(-elapsed / 570);
 
-    for (const particle of particles) {
-      const angle = particle.phase + motionTime * particle.speed;
-      const depth = (particle.depthPhase + motionTime / 19000) % 1;
-      const scale = 1 - depth * 0.38;
-      const visibility = Math.min(1, depth * 12) * (1 - depth) ** 1.4;
-      const x = width / 2 + (particle.homeX - width / 2) * scale + Math.cos(angle) * particle.drift;
-      const y = height / 2 + (particle.homeY - height / 2) * scale + Math.sin(angle * 1.17) * particle.drift;
-      const dx = pointer.x - x;
-      const dy = pointer.y - y;
-      const falloff = pointer.active ? Math.max(0, 1 - Math.hypot(dx, dy) / radius) : 0;
-      const pull = falloff * 0.98;
-
-      particle.offsetX += (dx * pull - particle.offsetX) * follow;
-      particle.offsetY += (dy * pull - particle.offsetY) * follow;
-      particle.x = x + particle.offsetX;
-      particle.y = y + particle.offsetY;
-      particle.attraction = falloff;
-      particle.scale = scale;
-      particle.brightness = (particle.luminance * (0.85 + Math.sin(angle) * 0.15) + falloff * 0.13) * visibility;
+    const dt = Math.min(elapsed / 1000, 0.05);
+    const scene = window.__jzenoScene;
+    const targetRgb = scene?.targetAccent ?? [255, 138, 67];
+    const colorRate = Math.min(1, dt * 3.5);
+    for (let i = 0; i < 3; i++) {
+      currentRgb[i] += (targetRgb[i] - currentRgb[i]) * colorRate;
     }
 
-    context.strokeStyle = "#ff944e";
-    context.lineWidth = 0.85;
-    const linkRadius = 62;
-    for (const [point, neighbor] of connections) {
-      const distance = Math.hypot(point.x - neighbor.x, point.y - neighbor.y);
-      if (distance >= linkRadius) continue;
-      const intensity = 0.20 + Math.max(point.attraction, neighbor.attraction) * 0.24;
-      context.globalAlpha = (1 - distance / linkRadius) * intensity * Math.min(point.brightness, neighbor.brightness) * 2;
-      context.beginPath();
-      context.moveTo(point.x, point.y);
-      context.lineTo(neighbor.x, neighbor.y);
-      context.stroke();
+    const scrollVelocity = scene?.velocity ?? 0;
+    const clampedVel = Math.max(-2400, Math.min(2400, scrollVelocity));
+    // Ambient gentle forward drift + scroll-reactive 3D warp flight
+    const zStep = (26 + clampedVel * 0.24) * dt;
+    const warpStreak = Math.min(1, Math.abs(clampedVel) / 1400);
+
+    const pointerRate = 1 - Math.exp(-dt * 5);
+    pointer.x += ((pointer.active ? pointer.targetX : 0) - pointer.x) * pointerRate;
+    pointer.y += ((pointer.active ? pointer.targetY : 0) - pointer.y) * pointerRate;
+
+    const cx = width * 0.5 + pointer.x * 28;
+    const cy = height * 0.5 + pointer.y * 22;
+    const focal = Math.min(width, height) * 0.72;
+
+    const [r, g, b] = currentRgb.map((v) => Math.round(v));
+    const accentColor = `rgb(${r}, ${g}, ${b})`;
+    const softColor = `rgb(${Math.min(255, r + 52)}, ${Math.min(255, g + 52)}, ${Math.min(255, b + 52)})`;
+
+    const projected = [];
+
+    for (const star of stars) {
+      star.prevZ = star.z;
+      star.z -= zStep;
+      star.twinkle += dt * 1.4;
+
+      if (star.z <= 45) {
+        star.z = DEPTH;
+        star.prevZ = DEPTH;
+        star.x = (Math.random() - 0.5) * Math.max(width, 1000) * 1.45;
+        star.y = (Math.random() - 0.5) * Math.max(height, 750) * 1.45;
+      } else if (star.z > DEPTH) {
+        star.z = 60;
+        star.prevZ = 60;
+      }
+
+      const scale = focal / star.z;
+      const sx = cx + star.x * scale;
+      const sy = cy + star.y * scale;
+      if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue;
+
+      const depthAlpha = Math.min(1, (DEPTH - star.z) / 360) * Math.min(1, (star.z - 45) / 140);
+      const twinkle = 0.78 + Math.sin(star.twinkle) * 0.22;
+      const alpha = depthAlpha * twinkle * 0.78;
+      const radius = Math.max(0.45, star.size * scale * 0.62);
+
+      // Subtle Apple-cinematic 3D warp streak when scrolling fast
+      if (warpStreak > 0.08) {
+        const prevScale = focal / Math.max(45, star.prevZ + clampedVel * 0.014);
+        const px = cx + star.x * prevScale;
+        const py = cy + star.y * prevScale;
+        context.strokeStyle = star.warmth > 0.45 ? accentColor : softColor;
+        context.lineWidth = Math.max(0.6, radius * 0.85);
+        context.globalAlpha = alpha * (0.28 + warpStreak * 0.42);
+        context.beginPath();
+        context.moveTo(px, py);
+        context.lineTo(sx, sy);
+        context.stroke();
+      }
+
+      projected.push({ sx, sy, radius, alpha, warmth: star.warmth, z: star.z });
     }
 
-    for (const particle of particles) {
-      const size = particle.size * particle.scale + particle.attraction * 0.4;
-      context.fillStyle = particle.color;
-      context.globalAlpha = particle.brightness * 0.12;
+    // Subtle 3D constellation links for foreground stars
+    context.strokeStyle = accentColor;
+    context.lineWidth = 0.7;
+    const linkDist = 92;
+    const foreground = projected.filter((p) => p.z < 520);
+    for (let i = 0; i < foreground.length; i++) {
+      const a = foreground[i];
+      for (let j = i + 1; j < Math.min(i + 10, foreground.length); j++) {
+        const bStar = foreground[j];
+        const dist = Math.hypot(a.sx - bStar.sx, a.sy - bStar.sy);
+        if (dist >= linkDist) continue;
+        context.globalAlpha = (1 - dist / linkDist) * Math.min(a.alpha, bStar.alpha) * 0.26;
+        context.beginPath();
+        context.moveTo(a.sx, a.sy);
+        context.lineTo(bStar.sx, bStar.sy);
+        context.stroke();
+      }
+    }
+
+    // Render glowing star points
+    for (const point of projected) {
+      context.fillStyle = point.warmth > 0.42 ? accentColor : softColor;
+      context.globalAlpha = point.alpha * 0.16;
       context.beginPath();
-      context.arc(particle.x, particle.y, size * 2.25, 0, Math.PI * 2);
+      context.arc(point.sx, point.sy, point.radius * 2.8, 0, Math.PI * 2);
       context.fill();
-      context.globalAlpha = particle.brightness;
+
+      context.globalAlpha = point.alpha;
       context.beginPath();
-      context.arc(particle.x, particle.y, size, 0, Math.PI * 2);
+      context.arc(point.sx, point.sy, point.radius, 0, Math.PI * 2);
       context.fill();
     }
 
@@ -106,9 +151,8 @@ function startStarfield() {
   }
 
   function animate(time) {
-    const elapsed = previousTime ? Math.min(time - previousTime, 40) : 0;
+    const elapsed = previousTime ? Math.min(time - previousTime, 45) : 16;
     previousTime = time;
-    motionTime += elapsed;
     draw(elapsed);
     frame = requestAnimationFrame(animate);
   }
@@ -122,7 +166,6 @@ function startStarfield() {
     if (motion.matches && !document.hidden) {
       frame = requestAnimationFrame(animate);
     } else {
-      for (const particle of particles) particle.offsetX = particle.offsetY = 0;
       draw(0);
     }
   }
@@ -130,8 +173,8 @@ function startStarfield() {
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("pointermove", (event) => {
     if (!motion.matches || event.pointerType === "touch") return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
+    pointer.targetX = (event.clientX / Math.max(1, width) - 0.5) * 2;
+    pointer.targetY = (event.clientY / Math.max(1, height) - 0.5) * 2;
     pointer.active = true;
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { pointer.active = false; });
