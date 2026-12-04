@@ -252,7 +252,7 @@ function applyLanguage(code) {
   });
   document.documentElement.lang = code;
   document.documentElement.dir = (code === "ar" || code === "he") ? "rtl" : "ltr";
-  document.querySelector("nav")?.setAttribute("aria-label", words[0] + " · " + words[1] + " · " + words[2]);
+  document.querySelector("#main-navigation")?.setAttribute("aria-label", words[1] + " · " + words[0] + " · " + words[2]);
 
   if (habicatDescription) habicatDescription.textContent = additionalCopy[code]?.[0] ?? habicatEnglish;
   if (university) university.textContent = additionalCopy[code]?.[1] ?? universityEnglish;
@@ -271,9 +271,9 @@ function applyLanguage(code) {
 
   const railLabels = [
     ["top", "JZeno"],
+    ["projects", words[1]],
     ["about", words[0]],
     ["education", words[16]],
-    ["projects", words[1]],
     ["contact", words[2]],
   ];
   for (const [id, label] of railLabels) {

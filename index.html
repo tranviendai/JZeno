@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tran Vien Dai (JZeno), an AI engineer from Vietnam. Work history, education, and personal projects including Pandlish, HabiCat, and Montune.">
+  <meta name="description" content="Tran Vien Dai (JZeno), an AI engineer from Vietnam. Personal projects including Pandlish, HabiCat, and Montune, plus work history and education.">
   <title>Tran Vien Dai · JZeno</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,33 +19,33 @@
       <symbol id="icon-project" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5ZM3 8l9 5 9-5m-9 5v8"/></symbol>
       <symbol id="icon-contact" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 6h10m-10 4h6"/></symbol>
       <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
-      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
-      <symbol id="icon-brain" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 12h6m-3-3v6"/></symbol>
       <symbol id="icon-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
       <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-      <symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+      <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7m-8 0h8v8"/></symbol>
       <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3"/></symbol>
-      <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M12 2c.5 4.2-3 6.2-3 10a5 5 0 0 0 10 0c0-3.2-2.2-5.4-3.2-7.2-.2 1.8-1.4 2.7-2.3 2.7C12.8 7.5 12.2 5 12 2Z"/></symbol>
     </defs>
   </svg>
 
+  <!-- True GPU WebGL 7-Color Antigravity 3D Field -->
   <canvas id="starfield" aria-hidden="true"></canvas>
   <div class="ambient-stage" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
+  <!-- Minimal Chapter Telemetry Dots -->
   <nav class="chapter-rail" aria-label="Page sections">
     <a href="#top" aria-label="JZeno" data-label="JZeno" aria-current="location"><span></span></a>
+    <a href="#projects" aria-label="Projects" data-label="Projects"><span></span></a>
     <a href="#about" aria-label="Experience" data-label="Experience"><span></span></a>
     <a href="#education" aria-label="Education" data-label="Education"><span></span></a>
-    <a href="#projects" aria-label="Projects" data-label="Projects"><span></span></a>
     <a href="#contact" aria-label="Contact" data-label="Contact"><span></span></a>
   </nav>
 
+  <!-- Floating Frosted Glass Header -->
   <header class="shell site-header">
     <a class="brand" href="#top"><img src="./favicon.svg" width="38" height="38" alt=""><span class="brand-name">JZeno</span></a>
     <nav id="main-navigation" aria-label="Main navigation">
-      <a href="#about"><span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span><span class="nav-label">Experience</span></a>
-      <a href="#projects"><span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span><span class="nav-label">Projects</span></a>
+      <a href="#projects"><span class="icon-tile icon-prism" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span><span class="nav-label">Projects</span></a>
+      <a href="#about"><span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span><span class="nav-label">Experience</span></a>
       <a href="#contact"><span class="icon-tile icon-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span><span class="nav-label">Contact</span></a>
     </nav>
     <div class="nav-controls">
@@ -60,318 +60,253 @@
   </header>
 
   <main>
-    <!-- Hero: Clean, crisp, zero scroll lag on main avatar -->
+    <!-- 1. Personal Editorial Hero (Zero Scroll Animation on Avatar!) -->
     <div id="top" class="hero-band">
       <section class="shell hero" aria-labelledby="name">
         <div class="hero-copy">
           <p class="label">AI ENGINEER · VIETNAM</p>
           <h1 id="name">Tran Vien Dai</h1>
           <p class="intro">I build with AI for a living. My models get trained. My coffee habit is still unsupervised.</p>
-          <a class="button primary" href="#about">
-            <span class="button-label">View experience</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"/></svg>
-          </a>
+
+          <div class="hero-actions">
+            <a class="button primary" href="#about">
+              <span class="button-label">View experience</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </a>
+
+            <div class="hero-apps" aria-label="Featured apps">
+              <a class="hero-app-pill" href="#project-pandlish">
+                <img src="./pandlish.png" width="24" height="24" alt="" decoding="async">
+                <span>Pandlish</span>
+              </a>
+              <a class="hero-app-pill" href="#project-habicat">
+                <img src="./habicat.png" width="24" height="24" alt="" decoding="async">
+                <span>HabiCat</span>
+              </a>
+              <a class="hero-app-pill" href="#project-montune">
+                <img src="./montune.png" width="24" height="24" alt="" decoding="async">
+                <span>Montune</span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <div class="portrait-stage">
-          <div class="portrait-scene">
-            <div class="portrait-halo" aria-hidden="true"></div>
-            <div class="portrait-orbit portrait-orbit--outer" aria-hidden="true"></div>
-            <div class="portrait-orbit portrait-orbit--inner" aria-hidden="true"></div>
+          <div class="portrait-card holo-surface" data-holo="subtle">
+            <div class="holo-border" aria-hidden="true"></div>
             <div class="portrait-frame">
               <img src="./avatar.webp" width="760" height="760" alt="Tran Vien Dai" fetchpriority="high">
             </div>
-            <span class="icon-tile icon-blue portrait-float portrait-float--chip" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-brain"/></svg></span>
-            <span class="icon-tile icon-orange portrait-float portrait-float--spark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-spark"/></svg></span>
-            <span class="icon-tile icon-green portrait-float portrait-float--code" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-code"/></svg></span>
+            <div class="portrait-tag" aria-hidden="true">
+              <span class="portrait-dot"></span>
+              <span>JZeno</span>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- Work Experience: Lightweight 3D Depth Cards & Glowing Beam -->
-    <section id="about" class="shell about section">
-      <div class="section-header" data-scroll-heading>
-        <h2><span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span><span class="heading-text">Work experience</span></h2>
+    <!-- 2. FEATURED PERSONAL PROJECTS — Front & Center Holographic 3D Showcase -->
+    <section id="projects" class="shell section projects">
+      <div class="section-header" data-reveal>
+        <h2>
+          <span class="icon-tile icon-prism" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span>
+          <span class="heading-text">Personal projects</span>
+        </h2>
       </div>
 
-      <div class="timeline-stage">
-        <div class="timeline-beam" aria-hidden="true"><span class="timeline-beam-fill"></span></div>
-        <ol class="timeline">
-          <li data-scroll-card>
-            <span class="timeline-node" aria-hidden="true"></span>
-            <div class="card-surface">
-              <p class="date"><time datetime="2024-04">Apr 2024</time> – <time datetime="2025-08">Aug 2025</time></p>
-              <h3>Software Engineer</h3>
-              <p class="company">Airstage</p>
-              <p class="role-desc">Developed and published mobile apps and contributed to internal tools.</p>
-              <p class="award-wrap">
-                <svg class="award-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trophy"/></svg>
-                <span class="award">Outstanding Employee of the Year 2024</span>
-              </p>
-            </div>
-          </li>
-          <li data-scroll-card>
-            <span class="timeline-node" aria-hidden="true"></span>
-            <div class="card-surface">
-              <p class="date"><time datetime="2024-01">Jan 2024</time> – <time datetime="2024-04">Apr 2024</time></p>
-              <h3>Lead Support, Advanced Mobile Programming</h3>
-              <p class="company">HUFLIT</p>
-              <p class="role-desc">Supported the course by building example apps and APIs for students.</p>
-            </div>
-          </li>
-          <li data-scroll-card>
-            <span class="timeline-node" aria-hidden="true"></span>
-            <div class="card-surface">
-              <p class="date"><time datetime="2023-04">Apr 2023</time> – <time datetime="2024-01">Jan 2024</time></p>
-              <h3>Backend &amp; Mobile Developer</h3>
-              <p class="company">CHH Media</p>
-              <p class="role-desc">Worked on mobile interfaces, backend development, and API integration.</p>
-            </div>
-          </li>
-          <li data-scroll-card>
-            <span class="timeline-node" aria-hidden="true"></span>
-            <div class="card-surface">
-              <p class="date"><time datetime="2022-11">Nov 2022</time> – <time datetime="2023-01">Jan 2023</time></p>
-              <h3>Freelance Front-end Developer</h3>
-              <p class="company">JDLK Group LLC</p>
-              <p class="role-desc">Built responsive websites based on client and brand requirements.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Education -->
-    <section id="education" class="shell about section">
-      <div class="section-header" data-scroll-heading>
-        <h2><span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-education"/></svg></span><span class="heading-text">Education</span></h2>
-      </div>
-      <div class="edu-stage" data-scroll-card>
-        <div class="card-surface edu-card">
-          <p class="date"><time datetime="2020-09">Sep 2020</time> – <time datetime="2024-06">Jun 2024</time></p>
-          <h3>Information Technology</h3>
-          <p class="company">Ho Chi Minh City University of Foreign Languages and Information Technology (HUFLIT)</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Personal Projects: Ultra-Smooth Apple iPhone 3D Scroll Showcase -->
-    <section id="projects" class="section projects" data-active-project="0">
-      <div class="shell projects-intro">
-        <div class="section-header" data-scroll-heading>
-          <h2><span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span><span class="heading-text">Personal projects</span></h2>
-        </div>
-      </div>
-
-      <div class="iphone-showcase-track">
-        <div class="iphone-showcase-sticky">
-          <div class="shell showcase-grid">
-            <div class="projects-deck">
-              <article class="project is-active" data-project="pandlish" data-index="0">
-                <a class="project-link" href="https://pandlish.online/" aria-label="Visit the Pandlish website">
-                  <div class="project-art"><img src="./pandlish.png" width="88" height="88" alt="" decoding="async"></div>
-                  <div class="project-body">
-                    <div class="project-head">
-                      <span class="project-index" aria-hidden="true">01</span>
-                      <h3>Pandlish</h3>
-                    </div>
-                    <p class="project-desc">Learn 20 languages with structured study paths, flashcards, and games.</p>
-                  </div>
-                  <span class="project-cta"><span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span><span class="project-cta-text">Visit website</span></span>
-                </a>
-                <div class="project-meter" aria-hidden="true"><span></span></div>
-              </article>
-
-              <article class="project" data-project="habicat" data-index="1">
-                <a class="project-link" href="https://habicat.online/" aria-label="Visit the HabiCat website">
-                  <div class="project-art"><img src="./habicat.png" width="88" height="88" alt="" decoding="async"></div>
-                  <div class="project-body">
-                    <div class="project-head">
-                      <span class="project-index" aria-hidden="true">02</span>
-                      <h3>HabiCat</h3>
-                    </div>
-                    <p class="project-desc">Build daily habits with an animated cat, reminders, and progress tracking.</p>
-                  </div>
-                  <span class="project-cta"><span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span><span class="project-cta-text">Visit website</span></span>
-                </a>
-                <div class="project-meter" aria-hidden="true"><span></span></div>
-              </article>
-
-              <article class="project" data-project="montune" data-index="2">
-                <a class="project-link" href="https://montune.online/" aria-label="Visit the Montune website">
-                  <div class="project-art"><img src="./montune.png" width="88" height="88" alt="" decoding="async"></div>
-                  <div class="project-body">
-                    <div class="project-head">
-                      <span class="project-index" aria-hidden="true">03</span>
-                      <h3>Montune</h3>
-                    </div>
-                    <p class="project-desc">Practice 12 instruments offline with Mico, ear training, and guided lessons.</p>
-                  </div>
-                  <span class="project-cta"><span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span><span class="project-cta-text">Visit website</span></span>
-                </a>
-                <div class="project-meter" aria-hidden="true"><span></span></div>
-              </article>
+      <div class="projects-grid">
+        <!-- 01 Pandlish -->
+        <article id="project-pandlish" class="project holo-surface" data-project="pandlish" data-holo="tilt" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <div class="holo-sheen" aria-hidden="true"></div>
+          <a class="project-link" href="https://pandlish.online/" aria-label="Visit the Pandlish website">
+            <div class="project-stage project-stage--pandlish">
+              <div class="stage-meta" aria-hidden="true">
+                <span class="project-index">01</span>
+                <span class="project-domain">pandlish.online</span>
+              </div>
+              <div class="stage-visual">
+                <img class="stage-mascot" src="./pandlish.png" width="128" height="128" alt="" decoding="async">
+                <div class="mini-widget pandlish-chips" aria-hidden="true">
+                  <span>EN</span><span>VI</span><span>日本語</span><span>ES</span><span class="is-accent">20+</span>
+                </div>
+              </div>
             </div>
 
-            <!-- Sculpted 3D Titanium iPhone Stage (optimized low-overdraw 3D rig) -->
-            <div class="iphone-stage">
-              <div class="iphone-aura" aria-hidden="true"></div>
+            <div class="project-content">
+              <h3>Pandlish</h3>
+              <p class="project-desc">Learn 20 languages with structured study paths, flashcards, and games.</p>
+              <span class="project-cta">
+                <span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
+                <span class="project-cta-text">Visit website</span>
+                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </div>
+          </a>
+        </article>
 
-              <div class="iphone-perspective">
-                <div class="iphone-rig">
-                  <div class="iphone-orbit-ring" aria-hidden="true"></div>
-
-                  <div class="iphone-chassis">
-                    <div class="iphone-rim iphone-rim--1" aria-hidden="true"></div>
-                    <div class="iphone-rim iphone-rim--2" aria-hidden="true"></div>
-                    <div class="iphone-rim iphone-rim--3" aria-hidden="true"></div>
-
-                    <span class="iphone-btn iphone-btn--action" aria-hidden="true"></span>
-                    <span class="iphone-btn iphone-btn--vol-up" aria-hidden="true"></span>
-                    <span class="iphone-btn iphone-btn--vol-down" aria-hidden="true"></span>
-                    <span class="iphone-btn iphone-btn--power" aria-hidden="true"></span>
-
-                    <div class="iphone-front">
-                      <div class="iphone-island" aria-hidden="true">
-                        <span class="island-camera"></span>
-                      </div>
-
-                      <div class="iphone-screen">
-                        <div class="phone-slide is-active" data-slide="0" data-project="pandlish">
-                          <div class="slide-backdrop slide-backdrop--pandlish" aria-hidden="true"></div>
-                          <div class="slide-status" aria-hidden="true">
-                            <span>9:41</span>
-                            <span class="status-dots"><i></i><i></i><i></i></span>
-                          </div>
-                          <div class="screen-mascot-stage">
-                            <img class="screen-mascot" src="./pandlish.png" width="144" height="144" alt="" decoding="async">
-                          </div>
-                          <div class="slide-title">Pandlish</div>
-                          <div class="pandlish-cards" aria-hidden="true">
-                            <span class="lang-chip">EN</span>
-                            <span class="lang-chip">VI</span>
-                            <span class="lang-chip">日本語</span>
-                            <span class="lang-chip">ES</span>
-                            <span class="lang-chip is-accent">20+</span>
-                          </div>
-                          <div class="pandlish-bar" aria-hidden="true"><span></span></div>
-                          <a class="phone-link-pill" href="https://pandlish.online/">
-                            <span>pandlish.online</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"/></svg>
-                          </a>
-                        </div>
-
-                        <div class="phone-slide" data-slide="1" data-project="habicat">
-                          <div class="slide-backdrop slide-backdrop--habicat" aria-hidden="true"></div>
-                          <div class="slide-status" aria-hidden="true">
-                            <span>9:41</span>
-                            <span class="status-dots"><i></i><i></i><i></i></span>
-                          </div>
-                          <div class="screen-mascot-stage">
-                            <img class="screen-mascot" src="./habicat.png" width="144" height="144" alt="" decoding="async">
-                          </div>
-                          <div class="slide-title">HabiCat</div>
-                          <div class="habicat-ring-widget" aria-hidden="true">
-                            <svg class="habit-ring" viewBox="0 0 64 64">
-                              <circle class="ring-track" cx="32" cy="32" r="25"/>
-                              <circle class="ring-value" cx="32" cy="32" r="25"/>
-                            </svg>
-                            <div class="habit-week">
-                              <span class="is-done"></span>
-                              <span class="is-done"></span>
-                              <span class="is-done"></span>
-                              <span class="is-done"></span>
-                              <span class="is-done"></span>
-                              <span class="is-now"></span>
-                              <span></span>
-                            </div>
-                          </div>
-                          <a class="phone-link-pill" href="https://habicat.online/">
-                            <span>habicat.online</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"/></svg>
-                          </a>
-                        </div>
-
-                        <div class="phone-slide" data-slide="2" data-project="montune">
-                          <div class="slide-backdrop slide-backdrop--montune" aria-hidden="true"></div>
-                          <div class="slide-status" aria-hidden="true">
-                            <span>9:41</span>
-                            <span class="status-dots"><i></i><i></i><i></i></span>
-                          </div>
-                          <div class="screen-mascot-stage">
-                            <img class="screen-mascot" src="./montune.png" width="144" height="144" alt="" decoding="async">
-                          </div>
-                          <div class="slide-title">Montune</div>
-                          <div class="montune-studio" aria-hidden="true">
-                            <div class="montune-eq">
-                              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                            </div>
-                            <div class="montune-piano">
-                              <span class="key-w"></span>
-                              <span class="key-b"></span>
-                              <span class="key-w is-lit"></span>
-                              <span class="key-b"></span>
-                              <span class="key-w"></span>
-                              <span class="key-w is-lit-2"></span>
-                              <span class="key-b"></span>
-                              <span class="key-w"></span>
-                              <span class="key-b"></span>
-                              <span class="key-w"></span>
-                              <span class="key-b"></span>
-                              <span class="key-w"></span>
-                            </div>
-                          </div>
-                          <a class="phone-link-pill" href="https://montune.online/">
-                            <span>montune.online</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow"/></svg>
-                          </a>
-                        </div>
-                      </div>
-
-                      <div class="iphone-glass-glare" aria-hidden="true"><span class="iphone-glare-beam"></span></div>
-                      <div class="iphone-home-bar" aria-hidden="true"></div>
-                    </div>
-                  </div>
-
-                  <div class="iphone-satellite iphone-satellite--a" aria-hidden="true">
-                    <span class="icon-tile icon-blue"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
-                  </div>
-                  <div class="iphone-satellite iphone-satellite--b" aria-hidden="true">
-                    <span class="icon-tile icon-orange"><svg viewBox="0 0 24 24"><use href="#icon-flame"/></svg></span>
-                  </div>
-                  <div class="iphone-satellite iphone-satellite--c" aria-hidden="true">
-                    <span class="icon-tile icon-green"><svg viewBox="0 0 24 24"><use href="#icon-music"/></svg></span>
+        <!-- 02 HabiCat -->
+        <article id="project-habicat" class="project holo-surface" data-project="habicat" data-holo="tilt" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <div class="holo-sheen" aria-hidden="true"></div>
+          <a class="project-link" href="https://habicat.online/" aria-label="Visit the HabiCat website">
+            <div class="project-stage project-stage--habicat">
+              <div class="stage-meta" aria-hidden="true">
+                <span class="project-index">02</span>
+                <span class="project-domain">habicat.online</span>
+              </div>
+              <div class="stage-visual">
+                <img class="stage-mascot" src="./habicat.png" width="128" height="128" alt="" decoding="async">
+                <div class="mini-widget habicat-streak" aria-hidden="true">
+                  <svg class="habit-ring" viewBox="0 0 44 44">
+                    <circle class="ring-track" cx="22" cy="22" r="17"/>
+                    <circle class="ring-value" cx="22" cy="22" r="17"/>
+                  </svg>
+                  <div class="habit-dots">
+                    <i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-now"></i><i></i>
                   </div>
                 </div>
-
-                <div class="iphone-floor-shadow" aria-hidden="true"></div>
-              </div>
-
-              <div class="showcase-dock" role="tablist" aria-label="Projects">
-                <button class="dock-pill is-active" type="button" role="tab" aria-selected="true" data-select-project="0">
-                  <img src="./pandlish.png" width="22" height="22" alt="" decoding="async">
-                  <span>Pandlish</span>
-                </button>
-                <button class="dock-pill" type="button" role="tab" aria-selected="false" data-select-project="1">
-                  <img src="./habicat.png" width="22" height="22" alt="" decoding="async">
-                  <span>HabiCat</span>
-                </button>
-                <button class="dock-pill" type="button" role="tab" aria-selected="false" data-select-project="2">
-                  <img src="./montune.png" width="22" height="22" alt="" decoding="async">
-                  <span>Montune</span>
-                </button>
               </div>
             </div>
+
+            <div class="project-content">
+              <h3>HabiCat</h3>
+              <p class="project-desc">Build daily habits with an animated cat, reminders, and progress tracking.</p>
+              <span class="project-cta">
+                <span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
+                <span class="project-cta-text">Visit website</span>
+                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </div>
+          </a>
+        </article>
+
+        <!-- 03 Montune -->
+        <article id="project-montune" class="project holo-surface" data-project="montune" data-holo="tilt" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <div class="holo-sheen" aria-hidden="true"></div>
+          <a class="project-link" href="https://montune.online/" aria-label="Visit the Montune website">
+            <div class="project-stage project-stage--montune">
+              <div class="stage-meta" aria-hidden="true">
+                <span class="project-index">03</span>
+                <span class="project-domain">montune.online</span>
+              </div>
+              <div class="stage-visual">
+                <img class="stage-mascot" src="./montune.png" width="128" height="128" alt="" decoding="async">
+                <div class="mini-widget montune-keys" aria-hidden="true">
+                  <span class="key-w"></span>
+                  <span class="key-b"></span>
+                  <span class="key-w is-lit"></span>
+                  <span class="key-b"></span>
+                  <span class="key-w"></span>
+                  <span class="key-w is-lit-2"></span>
+                  <span class="key-b"></span>
+                  <span class="key-w"></span>
+                  <span class="key-b"></span>
+                  <span class="key-w"></span>
+                  <span class="key-b"></span>
+                  <span class="key-w"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-content">
+              <h3>Montune</h3>
+              <p class="project-desc">Practice 12 instruments offline with Mico, ear training, and guided lessons.</p>
+              <span class="project-cta">
+                <span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
+                <span class="project-cta-text">Visit website</span>
+                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Work Experience — Clean Asymmetric Editorial Bento Grid -->
+    <section id="about" class="shell about section">
+      <div class="section-header" data-reveal>
+        <h2>
+          <span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span>
+          <span class="heading-text">Work experience</span>
+        </h2>
+      </div>
+
+      <ol class="timeline">
+        <li class="role-card role-card--featured holo-surface" data-holo="subtle" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <div class="role-top">
+            <p class="date"><time datetime="2024-04">Apr 2024</time> – <time datetime="2025-08">Aug 2025</time></p>
+            <p class="award-wrap">
+              <svg class="award-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trophy"/></svg>
+              <span class="award">Outstanding Employee of the Year 2024</span>
+            </p>
           </div>
+          <h3>Software Engineer</h3>
+          <p class="company">Airstage</p>
+          <p class="role-desc">Developed and published mobile apps and contributed to internal tools.</p>
+        </li>
+
+        <li class="role-card holo-surface" data-holo="subtle" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <p class="date"><time datetime="2024-01">Jan 2024</time> – <time datetime="2024-04">Apr 2024</time></p>
+          <h3>Lead Support, Advanced Mobile Programming</h3>
+          <p class="company">HUFLIT</p>
+          <p class="role-desc">Supported the course by building example apps and APIs for students.</p>
+        </li>
+
+        <li class="role-card holo-surface" data-holo="subtle" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <p class="date"><time datetime="2023-04">Apr 2023</time> – <time datetime="2024-01">Jan 2024</time></p>
+          <h3>Backend &amp; Mobile Developer</h3>
+          <p class="company">CHH Media</p>
+          <p class="role-desc">Worked on mobile interfaces, backend development, and API integration.</p>
+        </li>
+
+        <li class="role-card holo-surface" data-holo="subtle" data-reveal>
+          <div class="holo-border" aria-hidden="true"></div>
+          <p class="date"><time datetime="2022-11">Nov 2022</time> – <time datetime="2023-01">Jan 2023</time></p>
+          <h3>Freelance Front-end Developer</h3>
+          <p class="company">JDLK Group LLC</p>
+          <p class="role-desc">Built responsive websites based on client and brand requirements.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Education — Clean Full-Width Architectural Banner -->
+    <section id="education" class="shell about section">
+      <div class="section-header" data-reveal>
+        <h2>
+          <span class="icon-tile icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-education"/></svg></span>
+          <span class="heading-text">Education</span>
+        </h2>
+      </div>
+      <div class="edu-card holo-surface" data-holo="subtle" data-reveal>
+        <div class="holo-border" aria-hidden="true"></div>
+        <div class="edu-body">
+          <div>
+            <p class="date"><time datetime="2020-09">Sep 2020</time> – <time datetime="2024-06">Jun 2024</time></p>
+            <h3>Information Technology</h3>
+            <p class="company">Ho Chi Minh City University of Foreign Languages and Information Technology (HUFLIT)</p>
+          </div>
+          <span class="edu-badge" aria-hidden="true">HUFLIT</span>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="footer-horizon">
-    <footer id="contact" class="shell footer" data-scroll-card>
-      <h2><span class="icon-tile icon-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span><span class="heading-text">Get in touch</span></h2>
+  <!-- 5. Contact Finale -->
+  <div class="footer-wrap">
+    <footer id="contact" class="shell footer holo-surface" data-holo="subtle" data-reveal>
+      <div class="holo-border" aria-hidden="true"></div>
+      <div class="footer-head">
+        <h2>
+          <span class="icon-tile icon-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span>
+          <span class="heading-text">Get in touch</span>
+        </h2>
+      </div>
       <ul class="contact-links">
         <li><a href="mailto:jzeno.dev@gmail.com">
           <span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
