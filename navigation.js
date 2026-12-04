@@ -93,3 +93,36 @@ header.addEventListener("pointermove", (event) => {
 }, { passive: true });
 
 header.addEventListener("pointerleave", () => header.style.removeProperty("--nav-glow"));
+
+// Light (White) / Dark (Black) Theme Switcher
+const themeToggle = document.querySelector("#theme-toggle");
+const lightQuery = matchMedia("(prefers-color-scheme: light)");
+
+function getCurrentTheme() {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function setTheme(theme, persist = false) {
+  document.documentElement.dataset.theme = theme;
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(theme === "light"));
+    themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+  }
+  if (persist) {
+    try { localStorage.setItem("portfolio-theme", theme); } catch {}
+  }
+  window.dispatchEvent(new Event("themechange"));
+}
+
+setTheme(getCurrentTheme(), false);
+
+themeToggle?.addEventListener("click", () => {
+  setTheme(getCurrentTheme() === "light" ? "dark" : "light", true);
+});
+
+lightQuery.addEventListener("change", (event) => {
+  try {
+    if (localStorage.getItem("portfolio-theme")) return;
+  } catch {}
+  setTheme(event.matches ? "light" : "dark", false);
+});

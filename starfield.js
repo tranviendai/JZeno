@@ -1,9 +1,12 @@
 // GPU-accelerated WebGL 3D Antigravity 7-Color Prismatic Field
-// Runs 2,200+ 3D particles entirely in GLSL vertex/fragment shaders at locked 60-120fps.
-// Falls back cleanly to a lightweight Canvas2D renderer if WebGL is unavailable.
+// Adapts seamlessly to both Light (White) and Dark (Black) themes at 60-120fps.
 
 const canvas = document.querySelector("#starfield");
 if (canvas) initAntigravityField(canvas);
+
+function isLightTheme() {
+  return document.documentElement.dataset.theme === "light";
+}
 
 function initAntigravityField(canvas) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
@@ -23,7 +26,7 @@ function initAntigravityField(canvas) {
   const VERT_SRC = `
     precision highp float;
 
-    attribute vec4 aSeed;   // x: angle/u, y: ring/v, z: phase, w: size
+    attribute vec4 aSeed;   // x: u, y: v, z: phase, w: size
     attribute vec2 aExtra;  // x: layer (0=ring/ribbon, 1=ambient depth), y: hueOffset
 
     uniform float uTime;
@@ -33,21 +36,23 @@ function initAntigravityField(canvas) {
     uniform vec2  uMouseVel;     // smoothed NDC velocity
     uniform float uMouseActive;  // 0..1 smooth fade
     uniform float uDpr;
+    uniform float uLightMode;    // 0.0 dark, 1.0 light
 
     varying vec3  vColor;
     varying float vAlpha;
     varying float vEnergy;
+    varying float vLightMode;
 
-    // Vivid 7-color Google Antigravity prismatic spectrum
+    // 7-color Google Antigravity spectrum
     vec3 spectrum7(float t) {
       float x = fract(t) * 7.0;
-      vec3 c0 = vec3(0.259, 0.522, 0.957); // #4285F4 Electric Blue
-      vec3 c1 = vec3(0.000, 0.898, 1.000); // #00E5FF Prismatic Cyan
-      vec3 c2 = vec3(0.204, 0.827, 0.600); // #34D399 Emerald Mint
-      vec3 c3 = vec3(0.980, 0.800, 0.082); // #FACC15 Solar Gold
-      vec3 c4 = vec3(0.984, 0.573, 0.235); // #FB923C Coral Orange
-      vec3 c5 = vec3(0.957, 0.247, 0.369); // #F43F5E Vivid Rose
-      vec3 c6 = vec3(0.659, 0.333, 0.969); // #A855F7 Electric Violet
+      vec3 c0 = vec3(0.200, 0.455, 0.945); // Electric Blue
+      vec3 c1 = vec3(0.000, 0.745, 0.920); // Cyan
+      vec3 c2 = vec3(0.118, 0.725, 0.506); // Emerald
+      vec3 c3 = vec3(0.920, 0.690, 0.050); // Gold
+      vec3 c4 = vec3(0.960, 0.470, 0.160); // Coral Orange
+      vec3 c5 = vec3(0.910, 0.210, 0.340); // Rose
+      vec3 c6 = vec3(0.580, 0.270, 0.920); // Violet
 
       if (x < 1.0) return mix(c0, c1, smoothstep(0.0, 1.0, x));
       if (x < 2.0) return mix(c1, c2, smoothstep(1.0, 2.0, x));
@@ -75,30 +80,30 @@ function initAntigravityField(canvas) {
       vec3 pos;
 
       if (isAmbient < 0.5) {
-        // === FORMATION A (Hero): 3D Antigravity Sculpted Torus / Gravity Ring ===
+        // Formation A (Hero): Sculpted 3D Orbital Torus Ring
         float theta = u * 6.2831853 + uTime * (0.14 + v * 0.06);
         float phi = v * 6.2831853 + uTime * 0.22;
-        float majorR = 1.18 + 0.14 * sin(theta * 3.0 + uTime * 0.45);
-        float minorR = 0.28 + 0.12 * cos(theta * 2.0 - uTime * 0.35);
+        float majorR = 1.16 + 0.13 * sin(theta * 3.0 + uTime * 0.45);
+        float minorR = 0.27 + 0.11 * cos(theta * 2.0 - uTime * 0.35);
         vec3 torusPos = vec3(
           (majorR + minorR * cos(phi)) * cos(theta),
           (majorR + minorR * cos(phi)) * sin(theta) * 0.72,
           minorR * sin(phi)
         );
-        torusPos.yz = rot2(0.58) * torusPos.yz;
+        torusPos.yz = rot2(0.56) * torusPos.yz;
         torusPos.xz = rot2(0.28 + uTime * 0.05) * torusPos.xz;
-        torusPos.x += 0.38; // gracefully frames right side of Hero
+        torusPos.x += 0.34;
 
-        // === FORMATION B (Projects): Sweeping 3D Prismatic Wave Field ===
+        // Formation B (Projects): Sweeping 3D Wave Plane
         float wx = (u - 0.5) * 4.4;
         float wz = (v - 0.5) * 3.2;
         float waveY =
-          0.34 * sin(wx * 1.45 + uTime * 0.65 + wz * 0.7) +
-          0.18 * cos(wz * 2.1 - uTime * 0.52 + wx * 0.8);
-        vec3 wavePos = vec3(wx, waveY - 0.15, wz * 0.65);
+          0.32 * sin(wx * 1.45 + uTime * 0.65 + wz * 0.7) +
+          0.16 * cos(wz * 2.1 - uTime * 0.52 + wx * 0.8);
+        vec3 wavePos = vec3(wx, waveY - 0.12, wz * 0.65);
         wavePos.yz = rot2(0.38) * wavePos.yz;
 
-        // === FORMATION C (Experience / Contact): 3D Cosmic Double-Helix Vortex ===
+        // Formation C (Experience / Contact): 3D Cosmic Vortex
         float spiralA = u * 18.84955 + uTime * 0.28;
         float spiralR = 0.35 + v * 1.65;
         vec3 vortexPos = vec3(
@@ -108,13 +113,11 @@ function initAntigravityField(canvas) {
         );
         vortexPos.xz = rot2(uTime * 0.09) * vortexPos.xz;
 
-        // Smooth GPU morphing driven by scroll progress (zero CPU cost!)
         float m1 = smoothstep(0.06, 0.34, uScroll);
         float m2 = smoothstep(0.54, 0.86, uScroll);
         pos = mix(torusPos, wavePos, m1);
         pos = mix(pos, vortexPos, m2);
       } else {
-        // Deep ambient 3D floating micro-star lattice
         float drift = uTime * 0.045;
         pos = vec3(
           (u - 0.5) * 4.8 + sin(drift + phase) * 0.12,
@@ -123,58 +126,58 @@ function initAntigravityField(canvas) {
         );
       }
 
-      // Gentle 3D camera orbit parallax from scroll + mouse
-      pos.xz = rot2(uMouse.x * 0.14 * uMouseActive) * pos.xz;
-      pos.yz = rot2(-uMouse.y * 0.10 * uMouseActive) * pos.yz;
+      pos.xz = rot2(uMouse.x * 0.13 * uMouseActive) * pos.xz;
+      pos.yz = rot2(-uMouse.y * 0.09 * uMouseActive) * pos.yz;
 
-      // Project into clip space first to measure true screen-space proximity to mouse!
       float camZ = 3.15;
       float zDepth = max(0.55, camZ - pos.z);
       float invZ = 1.68 / zDepth;
       vec2 screenPos = vec2(pos.x * invZ / aspect, pos.y * invZ);
 
-      // === ANTIGRAVITY 3D MOUSE REPULSION / LIFT / SWIRL ===
+      // Interactive 3D Antigravity cursor wave & swirl
       vec2 delta = screenPos - uMouse;
       delta.x *= aspect;
       float dist = length(delta);
-      float radius = 0.76;
+      float radius = 0.74;
       float influence = smoothstep(radius, 0.0, dist) * uMouseActive;
-      float coreHalo = smoothstep(0.42, 0.0, dist) * uMouseActive;
-      float speedBoost = clamp(length(uMouseVel) * 9.5, 0.0, 1.45);
+      float coreHalo = smoothstep(0.40, 0.0, dist) * uMouseActive;
+      float speedBoost = clamp(length(uMouseVel) * 9.0, 0.0, 1.4);
 
-      // Swirl tangentially + lift smoothly toward the camera (+Z) like antigravity!
       vec2 dir = dist > 0.0001 ? delta / dist : vec2(0.0, 1.0);
       vec2 tangent = vec2(-dir.y, dir.x);
-      float wave = sin(dist * 13.0 - uTime * 4.2);
+      float wave = sin(dist * 13.0 - uTime * 4.0);
 
-      pos.x += (dir.x * (0.16 + wave * 0.045) + tangent.x * 0.13 + uMouseVel.x * 0.6) * influence;
-      pos.y += (dir.y * (0.16 + wave * 0.045) + tangent.y * 0.13 + uMouseVel.y * 0.6) * influence;
-      pos.z += (0.64 + speedBoost * 0.34 + coreHalo * 0.32) * influence;
+      pos.x += (dir.x * (0.15 + wave * 0.04) + tangent.x * 0.12 + uMouseVel.x * 0.55) * influence;
+      pos.y += (dir.y * (0.15 + wave * 0.04) + tangent.y * 0.12 + uMouseVel.y * 0.55) * influence;
+      pos.z += (0.60 + speedBoost * 0.32 + coreHalo * 0.28) * influence;
 
-      // Re-project displaced 3D particle cleanly
       float finalZ = max(0.45, camZ - pos.z);
       float finalInvZ = 1.68 / finalZ;
       vec2 ndc = vec2(pos.x * finalInvZ / aspect, pos.y * finalInvZ);
 
       gl_Position = vec4(ndc, 0.0, 1.0);
 
-      // Subtle crystal-like 7-color prismatic shimmer ONLY where cursor passes;
-      // calm minimalist monochrome silver-white everywhere else!
+      // Monochrome at rest -> crisp 7-color Antigravity iridescence around cursor!
       float cursorAngle = atan(delta.y, delta.x + 0.0001) / 6.2831853;
       float rainbowPhase = cursorAngle + dist * 1.15 - uTime * 0.28 + hueOffset * 0.35;
-      vec3 rainbow = mix(spectrum7(rainbowPhase), vec3(1.0), 0.22);
+      vec3 rawRainbow = spectrum7(rainbowPhase);
+      vec3 darkRainbow = mix(rawRainbow, vec3(1.0), 0.22);
+      vec3 lightRainbow = rawRainbow * 0.92;
+      vec3 rainbow = mix(darkRainbow, lightRainbow, uLightMode);
 
-      vec3 calmSilver = vec3(0.76, 0.79, 0.85);
-      float energy = clamp(influence * (1.1 + speedBoost * 0.55), 0.0, 1.0);
-      vColor = mix(calmSilver, rainbow, smoothstep(0.06, 0.52, energy));
+      vec3 calmColor = mix(vec3(0.76, 0.79, 0.85), vec3(0.24, 0.26, 0.32), uLightMode);
+      float energy = clamp(influence * (1.12 + speedBoost * 0.55), 0.0, 1.0);
+      vColor = mix(calmColor, rainbow, smoothstep(0.05, 0.48, energy));
       vEnergy = energy;
+      vLightMode = uLightMode;
 
-      // Clean restrained alpha at rest, crisp luminous glow on cursor sweep
       float depthFade = smoothstep(4.6, 1.3, finalZ);
-      float baseAlpha = isAmbient < 0.5 ? 0.36 : 0.18;
-      vAlpha = clamp((baseAlpha + energy * 0.58) * depthFade, 0.0, 0.94);
+      float baseAlphaDark = isAmbient < 0.5 ? 0.36 : 0.18;
+      float baseAlphaLight = isAmbient < 0.5 ? 0.28 : 0.13;
+      float baseAlpha = mix(baseAlphaDark, baseAlphaLight, uLightMode);
+      vAlpha = clamp((baseAlpha + energy * 0.62) * depthFade, 0.0, 0.92);
 
-      float sizePx = baseSize * finalInvZ * (1.0 + energy * 1.35 + coreHalo * 0.45) * uDpr;
+      float sizePx = baseSize * finalInvZ * (1.0 + energy * 1.32 + coreHalo * 0.42) * uDpr;
       gl_PointSize = clamp(sizePx, 1.4, 22.0);
     }
   `;
@@ -184,20 +187,24 @@ function initAntigravityField(canvas) {
     varying vec3  vColor;
     varying float vAlpha;
     varying float vEnergy;
+    varying float vLightMode;
 
     void main() {
       vec2 p = gl_PointCoord - 0.5;
       float r2 = dot(p, p);
       if (r2 > 0.25) discard;
 
-      // Soft luminous core + airy prismatic halo
       float r = sqrt(r2) * 2.0;
       float core = exp(-r * r * 5.2);
-      float halo = pow(max(0.0, 1.0 - r), 2.2) * 0.55;
-      float intensity = core + halo;
+      float halo = pow(max(0.0, 1.0 - r), 2.2) * 0.5;
+      float intensity = clamp(core + halo, 0.0, 1.0);
 
-      // Slight hot-white prismatic center when energized by cursor
-      vec3 col = mix(vColor, vec3(1.0), core * (0.24 + vEnergy * 0.38));
+      // In dark mode add bright star core; in light mode keep jewel-crisp pigment
+      vec3 col = mix(
+        mix(vColor, vec3(1.0), core * (0.22 + vEnergy * 0.34)),
+        vColor,
+        vLightMode
+      );
       float a = vAlpha * intensity;
       gl_FragColor = vec4(col * a, a);
     }
@@ -232,11 +239,9 @@ function initAntigravityField(canvas) {
 
   gl.useProgram(program);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE); // crisp additive prismatic bloom!
 
-  // Build 2,100 sculpted 3D particles (1,550 main morphing structure + 550 ambient depth)
-  const MAIN_COUNT = 1550;
-  const AMBIENT_COUNT = 550;
+  const MAIN_COUNT = 1500;
+  const AMBIENT_COUNT = 500;
   const TOTAL = MAIN_COUNT + AMBIENT_COUNT;
 
   const seeds = new Float32Array(TOTAL * 4);
@@ -247,19 +252,18 @@ function initAntigravityField(canvas) {
     const o4 = i * 4;
     const o2 = i * 2;
     if (!isAmbient) {
-      // Structured quasi-uniform distribution for silky ribbons & wave sheets
       const t = i / MAIN_COUNT;
       seeds[o4] = (t + (Math.random() - 0.5) * 0.015 + 1) % 1;
       seeds[o4 + 1] = ((i * 0.61803398875) % 1);
       seeds[o4 + 2] = Math.random() * Math.PI * 2;
-      seeds[o4 + 3] = 2.6 + Math.random() * 3.1;
+      seeds[o4 + 3] = 2.6 + Math.random() * 3.0;
       extras[o2] = 0;
       extras[o2 + 1] = t;
     } else {
       seeds[o4] = Math.random();
       seeds[o4 + 1] = Math.random();
       seeds[o4 + 2] = Math.random() * Math.PI * 2;
-      seeds[o4 + 3] = 1.8 + Math.random() * 2.2;
+      seeds[o4 + 3] = 1.8 + Math.random() * 2.1;
       extras[o2] = 1;
       extras[o2 + 1] = Math.random();
     }
@@ -286,23 +290,28 @@ function initAntigravityField(canvas) {
   const uMouseVel = gl.getUniformLocation(program, "uMouseVel");
   const uMouseActive = gl.getUniformLocation(program, "uMouseActive");
   const uDpr = gl.getUniformLocation(program, "uDpr");
+  const uLightMode = gl.getUniformLocation(program, "uLightMode");
 
   let width = 1;
   let height = 1;
   let dpr = 1;
   let rafId = 0;
-  let startTime = performance.now();
+  let lightMode = isLightTheme() ? 1 : 0;
+  const startTime = performance.now();
   let lastFrame = startTime;
 
-  const mouse = {
-    tx: 0, ty: 0,
-    x: 0, y: 0,
-    vx: 0, vy: 0,
-    targetActive: 0,
-    active: 0,
-  };
+  const mouse = { tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, targetActive: 0, active: 0 };
   let smoothScroll = 0;
   let targetScroll = 0;
+
+  function applyBlendMode() {
+    lightMode = isLightTheme() ? 1 : 0;
+    if (lightMode) {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      gl.blendFunc(gl.ONE, gl.ONE);
+    }
+  }
 
   function updateScrollTarget() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -317,6 +326,7 @@ function initAntigravityField(canvas) {
     canvas.height = Math.round(height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     updateScrollTarget();
+    applyBlendMode();
     renderFrame(performance.now());
   }
 
@@ -325,7 +335,6 @@ function initAntigravityField(canvas) {
     lastFrame = now;
     const elapsed = (now - startTime) * 0.001;
 
-    // Smooth fluid spring physics for cursor & scroll
     const mAlpha = 1 - Math.exp(-dt * 11);
     const prevX = mouse.x;
     const prevY = mouse.y;
@@ -351,6 +360,7 @@ function initAntigravityField(canvas) {
     gl.uniform2f(uMouseVel, mouse.vx * 0.14, mouse.vy * 0.14);
     gl.uniform1f(uMouseActive, mouse.active);
     gl.uniform1f(uDpr, dpr);
+    gl.uniform1f(uLightMode, lightMode);
 
     gl.drawArrays(gl.POINTS, 0, TOTAL);
   }
@@ -363,6 +373,7 @@ function initAntigravityField(canvas) {
   function syncLoop() {
     cancelAnimationFrame(rafId);
     rafId = 0;
+    applyBlendMode();
     if (motion.matches && !document.hidden) {
       lastFrame = performance.now();
       rafId = requestAnimationFrame(loop);
@@ -384,6 +395,10 @@ function initAntigravityField(canvas) {
   window.addEventListener("blur", () => { mouse.targetActive = 0; });
   window.addEventListener("scroll", updateScrollTarget, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("themechange", () => {
+    applyBlendMode();
+    if (!rafId) renderFrame(performance.now());
+  });
   motion.addEventListener("change", syncLoop);
   document.addEventListener("visibilitychange", syncLoop);
 
@@ -391,23 +406,22 @@ function initAntigravityField(canvas) {
   syncLoop();
 }
 
-// Graceful fallback if WebGL is disabled
 function initCanvas2DFallback(canvas, motion) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const palette = ["#4285F4", "#00E5FF", "#34D399", "#FACC15", "#FB923C", "#F43F5E", "#A855F7"];
-  let w = 0, h = 0, pts = [], frame = 0;
+  const palette = ["#3374f1", "#00bee8", "#1eb980", "#eab00d", "#f57829", "#e83556", "#9445eb"];
+  let w = 0, h = 0, pts = [];
   const pointer = { x: -999, y: -999, active: false };
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    pts = Array.from({ length: 75 }, (_, i) => ({
+    pts = Array.from({ length: 72 }, (_, i) => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 1.2 + Math.random() * 1.6,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25,
+      r: 1.2 + Math.random() * 1.5,
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: (Math.random() - 0.5) * 0.24,
       color: palette[i % palette.length],
     }));
     draw();
@@ -415,19 +429,20 @@ function initCanvas2DFallback(canvas, motion) {
 
   function draw() {
     ctx.clearRect(0, 0, w, h);
+    const base = isLightTheme() ? "#52525b" : "#c4c8d4";
     for (const p of pts) {
       p.x = (p.x + p.vx + w) % w;
       p.y = (p.y + p.vy + h) % h;
       const d = pointer.active ? Math.hypot(p.x - pointer.x, p.y - pointer.y) : 999;
-      const boost = Math.max(0, 1 - d / 240);
-      ctx.globalAlpha = 0.28 + boost * 0.65;
-      ctx.fillStyle = boost > 0.05 ? p.color : "#8aa4d6";
+      const boost = Math.max(0, 1 - d / 230);
+      ctx.globalAlpha = 0.24 + boost * 0.66;
+      ctx.fillStyle = boost > 0.08 ? p.color : base;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r + boost * 2.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r + boost * 2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
+    if (motion.matches && !document.hidden) requestAnimationFrame(draw);
   }
 
   window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });

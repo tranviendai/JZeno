@@ -46,7 +46,7 @@ if (motionPreference.matches && "IntersectionObserver" in window && revealNodes.
 // 3. Crisp prismatic tap ring feedback on interactive controls
 document.addEventListener("click", (event) => {
   if (!motionPreference.matches || event.detail === 0) return;
-  if (!event.target.closest(".button, .hero-app-pill, .nav-toggle, #main-navigation a, .contact-links a")) return;
+  if (!event.target.closest(".button, .hero-app-pill, .theme-toggle, .nav-toggle, #main-navigation a, .contact-links a")) return;
 
   const ring = document.createElement("span");
   ring.className = "tap-ring";

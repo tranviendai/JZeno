@@ -6,6 +6,19 @@
   <meta name="description" content="Tran Vien Dai (JZeno), an AI engineer from Vietnam. Personal projects including Pandlish, HabiCat, and Montune, plus work history and education.">
   <title>Tran Vien Dai · JZeno</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("portfolio-theme");
+        const theme = saved === "light" || saved === "dark"
+          ? saved
+          : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
@@ -18,20 +31,19 @@
       <symbol id="icon-education" viewBox="0 0 24 24"><path d="m2 10 10-5 10 5-10 5-10-5Zm5 3v4c3 3 7 3 10 0v-4m5-3v6"/></symbol>
       <symbol id="icon-project" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5ZM3 8l9 5 9-5m-9 5v8"/></symbol>
       <symbol id="icon-contact" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 6h10m-10 4h6"/></symbol>
-      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
       <symbol id="icon-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
       <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
       <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7m-8 0h8v8"/></symbol>
       <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3"/></symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
     </defs>
   </svg>
 
-  <!-- True GPU WebGL 7-Color Antigravity 3D Field -->
   <canvas id="starfield" aria-hidden="true"></canvas>
   <div class="ambient-stage" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Minimal Chapter Telemetry Dots -->
   <nav class="chapter-rail" aria-label="Page sections">
     <a href="#top" aria-label="JZeno" data-label="JZeno" aria-current="location"><span></span></a>
     <a href="#projects" aria-label="Projects" data-label="Projects"><span></span></a>
@@ -40,15 +52,18 @@
     <a href="#contact" aria-label="Contact" data-label="Contact"><span></span></a>
   </nav>
 
-  <!-- Floating Frosted Glass Header -->
   <header class="shell site-header">
     <a class="brand" href="#top"><img src="./favicon.svg" width="38" height="38" alt=""><span class="brand-name">JZeno</span></a>
     <nav id="main-navigation" aria-label="Main navigation">
-      <a href="#projects"><span class="icon-tile icon-prism" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span><span class="nav-label">Projects</span></a>
-      <a href="#about"><span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span><span class="nav-label">Experience</span></a>
-      <a href="#contact"><span class="icon-tile icon-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span><span class="nav-label">Contact</span></a>
+      <a href="#projects"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span><span class="nav-label">Projects</span></a>
+      <a href="#about"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span><span class="nav-label">Experience</span></a>
+      <a href="#contact"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span><span class="nav-label">Contact</span></a>
     </nav>
     <div class="nav-controls">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun"/></svg>
+        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon"/></svg>
+      </button>
       <details class="locale-menu" id="language">
         <summary><img class="locale-flag" src="./flags/gb.svg" alt=""><span class="locale-current" dir="auto">English</span><span class="chevron" aria-hidden="true"></span></summary>
         <div class="locale-panel" role="group" aria-label="Language"></div>
@@ -60,7 +75,7 @@
   </header>
 
   <main>
-    <!-- 1. Personal Editorial Hero (Zero Scroll Animation on Avatar!) -->
+    <!-- 1. Personal Minimalist Hero -->
     <div id="top" class="hero-band">
       <section class="shell hero" aria-labelledby="name">
         <div class="hero-copy">
@@ -106,130 +121,83 @@
       </section>
     </div>
 
-    <!-- 2. FEATURED PERSONAL PROJECTS — Front & Center Holographic 3D Showcase -->
+    <!-- 2. Personal Projects — Clean, Basic, Straightforward Presentation -->
     <section id="projects" class="shell section projects">
       <div class="section-header" data-reveal>
         <h2>
-          <span class="icon-tile icon-prism" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-project"/></svg></span>
           <span class="heading-text">Personal projects</span>
         </h2>
       </div>
 
-      <div class="projects-grid">
-        <!-- 01 Pandlish -->
-        <article id="project-pandlish" class="project holo-surface" data-project="pandlish" data-holo="tilt" data-reveal>
+      <div class="projects-list">
+        <article id="project-pandlish" class="project holo-surface" data-project="pandlish" data-holo="subtle" data-reveal>
           <div class="holo-border" aria-hidden="true"></div>
-          <div class="holo-sheen" aria-hidden="true"></div>
           <a class="project-link" href="https://pandlish.online/" aria-label="Visit the Pandlish website">
-            <div class="project-stage project-stage--pandlish">
-              <div class="stage-meta" aria-hidden="true">
-                <span class="project-index">01</span>
-                <span class="project-domain">pandlish.online</span>
-              </div>
-              <div class="stage-visual">
-                <img class="stage-mascot" src="./pandlish.png" width="128" height="128" alt="" decoding="async">
-                <div class="mini-widget pandlish-chips" aria-hidden="true">
-                  <span>EN</span><span>VI</span><span>日本語</span><span>ES</span><span class="is-accent">20+</span>
-                </div>
-              </div>
+            <div class="project-icon">
+              <img src="./pandlish.png" width="88" height="88" alt="" decoding="async">
             </div>
-
-            <div class="project-content">
-              <h3>Pandlish</h3>
+            <div class="project-body">
+              <div class="project-title-row">
+                <h3>Pandlish</h3>
+                <span class="project-domain" aria-hidden="true">pandlish.online</span>
+              </div>
               <p class="project-desc">Learn 20 languages with structured study paths, flashcards, and games.</p>
-              <span class="project-cta">
-                <span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
-                <span class="project-cta-text">Visit website</span>
-                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
-              </span>
             </div>
+            <span class="project-cta">
+              <span class="project-cta-text">Visit website</span>
+              <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+            </span>
           </a>
         </article>
 
-        <!-- 02 HabiCat -->
-        <article id="project-habicat" class="project holo-surface" data-project="habicat" data-holo="tilt" data-reveal>
+        <article id="project-habicat" class="project holo-surface" data-project="habicat" data-holo="subtle" data-reveal>
           <div class="holo-border" aria-hidden="true"></div>
-          <div class="holo-sheen" aria-hidden="true"></div>
           <a class="project-link" href="https://habicat.online/" aria-label="Visit the HabiCat website">
-            <div class="project-stage project-stage--habicat">
-              <div class="stage-meta" aria-hidden="true">
-                <span class="project-index">02</span>
-                <span class="project-domain">habicat.online</span>
-              </div>
-              <div class="stage-visual">
-                <img class="stage-mascot" src="./habicat.png" width="128" height="128" alt="" decoding="async">
-                <div class="mini-widget habicat-streak" aria-hidden="true">
-                  <svg class="habit-ring" viewBox="0 0 44 44">
-                    <circle class="ring-track" cx="22" cy="22" r="17"/>
-                    <circle class="ring-value" cx="22" cy="22" r="17"/>
-                  </svg>
-                  <div class="habit-dots">
-                    <i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-now"></i><i></i>
-                  </div>
-                </div>
-              </div>
+            <div class="project-icon">
+              <img src="./habicat.png" width="88" height="88" alt="" decoding="async">
             </div>
-
-            <div class="project-content">
-              <h3>HabiCat</h3>
+            <div class="project-body">
+              <div class="project-title-row">
+                <h3>HabiCat</h3>
+                <span class="project-domain" aria-hidden="true">habicat.online</span>
+              </div>
               <p class="project-desc">Build daily habits with an animated cat, reminders, and progress tracking.</p>
-              <span class="project-cta">
-                <span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
-                <span class="project-cta-text">Visit website</span>
-                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
-              </span>
             </div>
+            <span class="project-cta">
+              <span class="project-cta-text">Visit website</span>
+              <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+            </span>
           </a>
         </article>
 
-        <!-- 03 Montune -->
-        <article id="project-montune" class="project holo-surface" data-project="montune" data-holo="tilt" data-reveal>
+        <article id="project-montune" class="project holo-surface" data-project="montune" data-holo="subtle" data-reveal>
           <div class="holo-border" aria-hidden="true"></div>
-          <div class="holo-sheen" aria-hidden="true"></div>
           <a class="project-link" href="https://montune.online/" aria-label="Visit the Montune website">
-            <div class="project-stage project-stage--montune">
-              <div class="stage-meta" aria-hidden="true">
-                <span class="project-index">03</span>
-                <span class="project-domain">montune.online</span>
-              </div>
-              <div class="stage-visual">
-                <img class="stage-mascot" src="./montune.png" width="128" height="128" alt="" decoding="async">
-                <div class="mini-widget montune-keys" aria-hidden="true">
-                  <span class="key-w"></span>
-                  <span class="key-b"></span>
-                  <span class="key-w is-lit"></span>
-                  <span class="key-b"></span>
-                  <span class="key-w"></span>
-                  <span class="key-w is-lit-2"></span>
-                  <span class="key-b"></span>
-                  <span class="key-w"></span>
-                  <span class="key-b"></span>
-                  <span class="key-w"></span>
-                  <span class="key-b"></span>
-                  <span class="key-w"></span>
-                </div>
-              </div>
+            <div class="project-icon">
+              <img src="./montune.png" width="88" height="88" alt="" decoding="async">
             </div>
-
-            <div class="project-content">
-              <h3>Montune</h3>
+            <div class="project-body">
+              <div class="project-title-row">
+                <h3>Montune</h3>
+                <span class="project-domain" aria-hidden="true">montune.online</span>
+              </div>
               <p class="project-desc">Practice 12 instruments offline with Mico, ear training, and guided lessons.</p>
-              <span class="project-cta">
-                <span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-web"/></svg></span>
-                <span class="project-cta-text">Visit website</span>
-                <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
-              </span>
             </div>
+            <span class="project-cta">
+              <span class="project-cta-text">Visit website</span>
+              <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+            </span>
           </a>
         </article>
       </div>
     </section>
 
-    <!-- 3. Work Experience — Clean Asymmetric Editorial Bento Grid -->
+    <!-- 3. Work Experience -->
     <section id="about" class="shell about section">
       <div class="section-header" data-reveal>
         <h2>
-          <span class="icon-tile icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-briefcase"/></svg></span>
           <span class="heading-text">Work experience</span>
         </h2>
       </div>
@@ -275,11 +243,11 @@
       </ol>
     </section>
 
-    <!-- 4. Education — Clean Full-Width Architectural Banner -->
+    <!-- 4. Education -->
     <section id="education" class="shell about section">
       <div class="section-header" data-reveal>
         <h2>
-          <span class="icon-tile icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-education"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-education"/></svg></span>
           <span class="heading-text">Education</span>
         </h2>
       </div>
@@ -297,23 +265,23 @@
     </section>
   </main>
 
-  <!-- 5. Contact Finale -->
+  <!-- 5. Contact Footer -->
   <div class="footer-wrap">
     <footer id="contact" class="shell footer holo-surface" data-holo="subtle" data-reveal>
       <div class="holo-border" aria-hidden="true"></div>
       <div class="footer-head">
         <h2>
-          <span class="icon-tile icon-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-contact"/></svg></span>
           <span class="heading-text">Get in touch</span>
         </h2>
       </div>
       <ul class="contact-links">
         <li><a href="mailto:jzeno.dev@gmail.com">
-          <span class="icon-tile icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
           <bdi>jzeno.dev@gmail.com</bdi>
         </a></li>
         <li><a href="tel:+84582072743">
-          <span class="icon-tile icon-green" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4l2 5-2 2a13 13 0 0 0 5 5l2-2 5 2v4c-9 1-17-7-16-16Z"/></svg></span>
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4l2 5-2 2a13 13 0 0 0 5 5l2-2 5 2v4c-9 1-17-7-16-16Z"/></svg></span>
           <bdi>+84 582 072 743</bdi>
         </a></li>
         <li><a href="https://www.facebook.com/TVD.JZeno/">
