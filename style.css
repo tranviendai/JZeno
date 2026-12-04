@@ -277,15 +277,26 @@ img { max-width: 100%; }
   align-items: center;
   min-height: 2.55rem;
   font: 700 1.06rem/1 var(--display);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
-.brand img {
-  width: 1.95rem;
-  height: 1.95rem;
+.brand-mark {
+  display: block;
+  width: 2rem;
+  height: 2rem;
   margin-inline-end: 0.58rem;
-  transition: transform 200ms ease;
+  flex: none;
+  transition: transform 220ms cubic-bezier(.22,1,.36,1);
 }
-.brand:hover img { transform: rotate(-8deg) scale(1.06); }
+.brand-bg { fill: var(--btn-bg); }
+.brand-dot { fill: var(--btn-ink); }
+.brand-glyph {
+  fill: none;
+  stroke: var(--btn-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brand:hover .brand-mark { transform: scale(1.07); }
 .brand-name { white-space: nowrap; }
 
 #main-navigation {
@@ -1081,7 +1092,7 @@ img { max-width: 100%; }
 @media (max-width: 26rem) {
   .site-header { padding: 0.34rem 0.42rem 0.34rem 0.62rem; }
   .brand { font-size: 0.98rem; letter-spacing: 0.05em; }
-  .brand img { width: 1.75rem; height: 1.75rem; margin-inline-end: 0.38rem; }
+  .brand-mark { width: 1.75rem; height: 1.75rem; margin-inline-end: 0.42rem; }
   .hero h1 { font-size: clamp(3.1rem, 13vw, 4.8rem); }
 }
 

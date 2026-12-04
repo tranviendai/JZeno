@@ -1,18 +1,19 @@
-// GPU-accelerated WebGL 3D Antigravity 7-Color Prismatic Field
-// Adapts seamlessly to both Light (White) and Dark (Black) themes at 60-120fps.
+// JZeno Signature 3D Neural Latent Manifold (GPU WebGL)
+// Flowing monochrome 3D topographic ribbons, structural ribs, neural crest nodes,
+// interactive 3D cursor sculpting peak, and click-triggered 3D harmonic shockwaves.
 
 const canvas = document.querySelector("#starfield");
-if (canvas) initAntigravityField(canvas);
+if (canvas) initNeuralManifold(canvas);
 
 function isLightTheme() {
   return document.documentElement.dataset.theme === "light";
 }
 
-function initAntigravityField(canvas) {
+function initNeuralManifold(canvas) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const gl = canvas.getContext("webgl", {
     alpha: true,
-    antialias: false,
+    antialias: true,
     depth: false,
     powerPreference: "high-performance",
     premultipliedAlpha: true,
@@ -26,186 +27,130 @@ function initAntigravityField(canvas) {
   const VERT_SRC = `
     precision highp float;
 
-    attribute vec4 aSeed;   // x: u, y: v, z: phase, w: size
-    attribute vec2 aExtra;  // x: layer (0=ring/ribbon, 1=ambient depth), y: hueOffset
+    attribute vec2 aGrid; // u in [-1..1], v in [-1..1]
 
     uniform float uTime;
     uniform float uScroll;       // 0..1 page progress
     uniform vec2  uResolution;
     uniform vec2  uMouse;        // NDC -1..1
-    uniform vec2  uMouseVel;     // smoothed NDC velocity
-    uniform float uMouseActive;  // 0..1 smooth fade
+    uniform float uMouseActive;  // 0..1
+    uniform vec2  uPulsePos;     // NDC of last click
+    uniform float uPulseAge;     // seconds since last click
+    uniform mediump float uLightMode;    // 0.0 dark, 1.0 light
     uniform float uDpr;
-    uniform float uLightMode;    // 0.0 dark, 1.0 light
+    uniform float uPassAlpha;    // per-pass intensity (ribbons vs ribs vs nodes)
+    uniform mediump float uIsPoint;      // 0.0 line, 1.0 node point
 
-    varying vec3  vColor;
     varying float vAlpha;
-    varying float vEnergy;
-    varying float vLightMode;
-
-    // 7-color Google Antigravity spectrum
-    vec3 spectrum7(float t) {
-      float x = fract(t) * 7.0;
-      vec3 c0 = vec3(0.200, 0.455, 0.945); // Electric Blue
-      vec3 c1 = vec3(0.000, 0.745, 0.920); // Cyan
-      vec3 c2 = vec3(0.118, 0.725, 0.506); // Emerald
-      vec3 c3 = vec3(0.920, 0.690, 0.050); // Gold
-      vec3 c4 = vec3(0.960, 0.470, 0.160); // Coral Orange
-      vec3 c5 = vec3(0.910, 0.210, 0.340); // Rose
-      vec3 c6 = vec3(0.580, 0.270, 0.920); // Violet
-
-      if (x < 1.0) return mix(c0, c1, smoothstep(0.0, 1.0, x));
-      if (x < 2.0) return mix(c1, c2, smoothstep(1.0, 2.0, x));
-      if (x < 3.0) return mix(c2, c3, smoothstep(2.0, 3.0, x));
-      if (x < 4.0) return mix(c3, c4, smoothstep(3.0, 4.0, x));
-      if (x < 5.0) return mix(c4, c5, smoothstep(4.0, 5.0, x));
-      if (x < 6.0) return mix(c5, c6, smoothstep(5.0, 6.0, x));
-      return mix(c6, c0, smoothstep(6.0, 7.0, x));
-    }
+    varying float vHighlight;
 
     mat2 rot2(float a) {
       float s = sin(a), c = cos(a);
       return mat2(c, -s, s, c);
     }
 
+    // Layered harmonic latent-manifold elevation
+    float manifoldHeight(vec2 uv, float t, float scroll) {
+      float w1 = sin(uv.x * 2.9 + t * 0.55 + uv.y * 1.35) * 0.22;
+      float w2 = cos(uv.y * 3.4 - t * 0.42 + uv.x * 1.15) * 0.16;
+      float w3 = sin((uv.x - uv.y) * 4.6 + t * 0.72) * 0.075;
+      // Subtle architectural saddle twist morphing with scroll
+      float arch = (uv.x * uv.x - uv.y * uv.y) * mix(0.08, -0.18, smoothstep(0.3, 0.9, scroll));
+      return w1 + w2 + w3 + arch;
+    }
+
     void main() {
       float aspect = uResolution.x / max(uResolution.y, 1.0);
-      float u = aSeed.x;
-      float v = aSeed.y;
-      float phase = aSeed.z;
-      float baseSize = aSeed.w;
-      float isAmbient = aExtra.x;
-      float hueOffset = aExtra.y;
+      vec2 uv = aGrid;
 
-      vec3 pos;
+      // Base 3D architectural manifold plane
+      float x = uv.x * 2.55;
+      float z = uv.y * 1.85;
+      float y = manifoldHeight(uv, uTime, uScroll);
 
-      if (isAmbient < 0.5) {
-        // Formation A (Hero): Sculpted 3D Orbital Torus Ring
-        float theta = u * 6.2831853 + uTime * (0.14 + v * 0.06);
-        float phi = v * 6.2831853 + uTime * 0.22;
-        float majorR = 1.16 + 0.13 * sin(theta * 3.0 + uTime * 0.45);
-        float minorR = 0.27 + 0.11 * cos(theta * 2.0 - uTime * 0.35);
-        vec3 torusPos = vec3(
-          (majorR + minorR * cos(phi)) * cos(theta),
-          (majorR + minorR * cos(phi)) * sin(theta) * 0.72,
-          minorR * sin(phi)
-        );
-        torusPos.yz = rot2(0.56) * torusPos.yz;
-        torusPos.xz = rot2(0.28 + uTime * 0.05) * torusPos.xz;
-        torusPos.x += 0.34;
+      // Smooth scroll-driven 3D camera sculpture morph
+      // Hero -> deep oblique horizon; Projects -> sleek canopy; Lower -> twisted arch
+      float pitch = mix(0.68, 0.44, smoothstep(0.0, 0.5, uScroll)) + 0.24 * smoothstep(0.5, 1.0, uScroll);
+      float yaw = -0.22 + uScroll * 0.58 + sin(uTime * 0.12) * 0.06;
+      float roll = sin(uScroll * 3.14159) * 0.14;
 
-        // Formation B (Projects): Sweeping 3D Wave Plane
-        float wx = (u - 0.5) * 4.4;
-        float wz = (v - 0.5) * 3.2;
-        float waveY =
-          0.32 * sin(wx * 1.45 + uTime * 0.65 + wz * 0.7) +
-          0.16 * cos(wz * 2.1 - uTime * 0.52 + wx * 0.8);
-        vec3 wavePos = vec3(wx, waveY - 0.12, wz * 0.65);
-        wavePos.yz = rot2(0.38) * wavePos.yz;
+      // Map cursor & click pulse smoothly onto manifold space
+      vec2 mouseUV = vec2(uMouse.x * 0.85, -uMouse.y * 0.95);
+      float mDist = length((uv - mouseUV) * vec2(1.0, 0.85));
+      float cursorLift = exp(-mDist * mDist * 4.8) * 0.52 * uMouseActive;
+      float cursorWave = sin(mDist * 14.0 - uTime * 3.8) * exp(-mDist * 3.2) * 0.065 * uMouseActive;
 
-        // Formation C (Experience / Contact): 3D Cosmic Vortex
-        float spiralA = u * 18.84955 + uTime * 0.28;
-        float spiralR = 0.35 + v * 1.65;
-        vec3 vortexPos = vec3(
-          cos(spiralA) * spiralR * 1.25,
-          (u - 0.5) * 2.2 + sin(spiralA * 0.5) * 0.22,
-          sin(spiralA) * spiralR * 0.72
-        );
-        vortexPos.xz = rot2(uTime * 0.09) * vortexPos.xz;
+      // Click-triggered radial 3D acoustic shockwave propagating across the surface
+      vec2 pulseUV = vec2(uPulsePos.x * 0.85, -uPulsePos.y * 0.95);
+      float pDist = length((uv - pulseUV) * vec2(1.0, 0.85));
+      float waveFront = uPulseAge * 1.45;
+      float ringDelta = (pDist - waveFront) * 5.2;
+      float ringBand = exp(-(ringDelta * ringDelta));
+      float pulseDecay = exp(-uPulseAge * 1.35) * step(0.0, uPulseAge) * step(uPulseAge, 3.8);
+      float pulseLift = sin((pDist - waveFront) * 16.0) * ringBand * pulseDecay * 0.34;
 
-        float m1 = smoothstep(0.06, 0.34, uScroll);
-        float m2 = smoothstep(0.54, 0.86, uScroll);
-        pos = mix(torusPos, wavePos, m1);
-        pos = mix(pos, vortexPos, m2);
-      } else {
-        float drift = uTime * 0.045;
-        pos = vec3(
-          (u - 0.5) * 4.8 + sin(drift + phase) * 0.12,
-          (v - 0.5) * 3.2 + cos(drift * 0.8 + phase) * 0.12,
-          fract(phase * 0.15915 + uScroll * 0.65 + uTime * 0.015) * 3.2 - 1.6
-        );
-      }
+      y += cursorLift + cursorWave + pulseLift;
 
-      pos.xz = rot2(uMouse.x * 0.13 * uMouseActive) * pos.xz;
-      pos.yz = rot2(-uMouse.y * 0.09 * uMouseActive) * pos.yz;
+      // Subtle architectural curvature around Y on lower sections
+      float curveAmt = smoothstep(0.52, 0.96, uScroll) * 0.38;
+      vec3 pos = vec3(x, y - 0.12, z);
+      pos.y -= (pos.x * pos.x) * curveAmt * 0.12;
 
-      float camZ = 3.15;
-      float zDepth = max(0.55, camZ - pos.z);
-      float invZ = 1.68 / zDepth;
-      vec2 screenPos = vec2(pos.x * invZ / aspect, pos.y * invZ);
+      // Apply 3D rotations + subtle mouse parallax camera sway
+      pos.xy = rot2(roll) * pos.xy;
+      pos.xz = rot2(yaw + uMouse.x * 0.09 * uMouseActive) * pos.xz;
+      pos.yz = rot2(pitch - uMouse.y * 0.07 * uMouseActive) * pos.yz;
 
-      // Interactive 3D Antigravity cursor wave & swirl
-      vec2 delta = screenPos - uMouse;
-      delta.x *= aspect;
-      float dist = length(delta);
-      float radius = 0.74;
-      float influence = smoothstep(radius, 0.0, dist) * uMouseActive;
-      float coreHalo = smoothstep(0.40, 0.0, dist) * uMouseActive;
-      float speedBoost = clamp(length(uMouseVel) * 9.0, 0.0, 1.4);
-
-      vec2 dir = dist > 0.0001 ? delta / dist : vec2(0.0, 1.0);
-      vec2 tangent = vec2(-dir.y, dir.x);
-      float wave = sin(dist * 13.0 - uTime * 4.0);
-
-      pos.x += (dir.x * (0.15 + wave * 0.04) + tangent.x * 0.12 + uMouseVel.x * 0.55) * influence;
-      pos.y += (dir.y * (0.15 + wave * 0.04) + tangent.y * 0.12 + uMouseVel.y * 0.55) * influence;
-      pos.z += (0.60 + speedBoost * 0.32 + coreHalo * 0.28) * influence;
-
-      float finalZ = max(0.45, camZ - pos.z);
-      float finalInvZ = 1.68 / finalZ;
-      vec2 ndc = vec2(pos.x * finalInvZ / aspect, pos.y * finalInvZ);
+      float camZ = 3.55;
+      float depth = max(0.65, camZ - pos.z);
+      float invZ = 1.72 / depth;
+      vec2 ndc = vec2(pos.x * invZ / aspect, pos.y * invZ);
 
       gl_Position = vec4(ndc, 0.0, 1.0);
 
-      // Monochrome at rest -> crisp 7-color Antigravity iridescence around cursor!
-      float cursorAngle = atan(delta.y, delta.x + 0.0001) / 6.2831853;
-      float rainbowPhase = cursorAngle + dist * 1.15 - uTime * 0.28 + hueOffset * 0.35;
-      vec3 rawRainbow = spectrum7(rainbowPhase);
-      vec3 darkRainbow = mix(rawRainbow, vec3(1.0), 0.22);
-      vec3 lightRainbow = rawRainbow * 0.92;
-      vec3 rainbow = mix(darkRainbow, lightRainbow, uLightMode);
+      // Vignette edges smoothly so lines fade effortlessly into the pure canvas
+      float edgeFade = smoothstep(1.04, 0.45, max(abs(uv.x), abs(uv.y)));
+      float depthFade = smoothstep(5.4, 1.7, depth);
+      float crest = clamp((y + 0.15) * 0.85, 0.0, 1.0);
+      float energy = clamp(cursorLift * 2.1 + abs(pulseLift) * 2.8, 0.0, 1.0);
 
-      vec3 calmColor = mix(vec3(0.76, 0.79, 0.85), vec3(0.24, 0.26, 0.32), uLightMode);
-      float energy = clamp(influence * (1.12 + speedBoost * 0.55), 0.0, 1.0);
-      vColor = mix(calmColor, rainbow, smoothstep(0.05, 0.48, energy));
-      vEnergy = energy;
-      vLightMode = uLightMode;
+      vHighlight = clamp(crest * 0.45 + energy * 0.9, 0.0, 1.0);
 
-      float depthFade = smoothstep(4.6, 1.3, finalZ);
-      float baseAlphaDark = isAmbient < 0.5 ? 0.36 : 0.18;
-      float baseAlphaLight = isAmbient < 0.5 ? 0.28 : 0.13;
-      float baseAlpha = mix(baseAlphaDark, baseAlphaLight, uLightMode);
-      vAlpha = clamp((baseAlpha + energy * 0.62) * depthFade, 0.0, 0.92);
+      float baseOpacity = mix(0.28, 0.24, uLightMode);
+      float boostOpacity = mix(0.62, 0.56, uLightMode);
+      vAlpha = clamp((baseOpacity + vHighlight * boostOpacity) * edgeFade * depthFade * uPassAlpha, 0.0, 0.94);
 
-      float sizePx = baseSize * finalInvZ * (1.0 + energy * 1.32 + coreHalo * 0.42) * uDpr;
-      gl_PointSize = clamp(sizePx, 1.4, 22.0);
+      if (uIsPoint > 0.5) {
+        float ptSize = (2.6 + energy * 3.8 + crest * 1.3) * invZ * uDpr;
+        gl_PointSize = clamp(ptSize, 1.8, 10.0);
+      } else {
+        gl_PointSize = 1.0;
+      }
     }
   `;
 
   const FRAG_SRC = `
     precision mediump float;
-    varying vec3  vColor;
+    uniform mediump float uLightMode;
+    uniform mediump float uIsPoint;
     varying float vAlpha;
-    varying float vEnergy;
-    varying float vLightMode;
+    varying float vHighlight;
 
     void main() {
-      vec2 p = gl_PointCoord - 0.5;
-      float r2 = dot(p, p);
-      if (r2 > 0.25) discard;
+      float mask = 1.0;
+      if (uIsPoint > 0.5) {
+        vec2 p = gl_PointCoord - 0.5;
+        float r2 = dot(p, p);
+        if (r2 > 0.25) discard;
+        mask = smoothstep(0.25, 0.03, r2);
+      }
 
-      float r = sqrt(r2) * 2.0;
-      float core = exp(-r * r * 5.2);
-      float halo = pow(max(0.0, 1.0 - r), 2.2) * 0.5;
-      float intensity = clamp(core + halo, 0.0, 1.0);
+      // Pure architectural monochrome: platinum-white on dark, crisp graphite-ink on light
+      vec3 darkCol  = mix(vec3(0.68, 0.71, 0.78), vec3(1.0, 1.0, 1.0), vHighlight);
+      vec3 lightCol = mix(vec3(0.32, 0.34, 0.40), vec3(0.035, 0.035, 0.045), vHighlight);
+      vec3 col = mix(darkCol, lightCol, uLightMode);
 
-      // In dark mode add bright star core; in light mode keep jewel-crisp pigment
-      vec3 col = mix(
-        mix(vColor, vec3(1.0), core * (0.22 + vEnergy * 0.34)),
-        vColor,
-        vLightMode
-      );
-      float a = vAlpha * intensity;
+      float a = vAlpha * mask;
       gl_FragColor = vec4(col * a, a);
     }
   `;
@@ -239,58 +184,78 @@ function initAntigravityField(canvas) {
 
   gl.useProgram(program);
   gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const MAIN_COUNT = 1500;
-  const AMBIENT_COUNT = 500;
-  const TOTAL = MAIN_COUNT + AMBIENT_COUNT;
-
-  const seeds = new Float32Array(TOTAL * 4);
-  const extras = new Float32Array(TOTAL * 2);
-
-  for (let i = 0; i < TOTAL; i++) {
-    const isAmbient = i >= MAIN_COUNT ? 1 : 0;
-    const o4 = i * 4;
-    const o2 = i * 2;
-    if (!isAmbient) {
-      const t = i / MAIN_COUNT;
-      seeds[o4] = (t + (Math.random() - 0.5) * 0.015 + 1) % 1;
-      seeds[o4 + 1] = ((i * 0.61803398875) % 1);
-      seeds[o4 + 2] = Math.random() * Math.PI * 2;
-      seeds[o4 + 3] = 2.6 + Math.random() * 3.0;
-      extras[o2] = 0;
-      extras[o2 + 1] = t;
-    } else {
-      seeds[o4] = Math.random();
-      seeds[o4 + 1] = Math.random();
-      seeds[o4 + 2] = Math.random() * Math.PI * 2;
-      seeds[o4 + 3] = 1.8 + Math.random() * 2.1;
-      extras[o2] = 1;
-      extras[o2 + 1] = Math.random();
+  // Build structured 52 x 26 precision 3D topographic manifold mesh
+  const COLS = 52;
+  const ROWS = 26;
+  const verts = new Float32Array(COLS * ROWS * 2);
+  for (let r = 0; r < ROWS; r++) {
+    const v = (r / (ROWS - 1)) * 2 - 1;
+    for (let c = 0; c < COLS; c++) {
+      const u = (c / (COLS - 1)) * 2 - 1;
+      const idx = (r * COLS + c) * 2;
+      verts[idx] = u;
+      verts[idx + 1] = v;
     }
   }
 
-  const seedBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
-  const aSeed = gl.getAttribLocation(program, "aSeed");
-  gl.enableVertexAttribArray(aSeed);
-  gl.vertexAttribPointer(aSeed, 4, gl.FLOAT, false, 0, 0);
+  // Primary horizontal flowing contour ribbons
+  const ribbonIndices = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS - 1; c++) {
+      const i = r * COLS + c;
+      ribbonIndices.push(i, i + 1);
+    }
+  }
 
-  const extraBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, extraBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, extras, gl.STATIC_DRAW);
-  const aExtra = gl.getAttribLocation(program, "aExtra");
-  gl.enableVertexAttribArray(aExtra);
-  gl.vertexAttribPointer(aExtra, 2, gl.FLOAT, false, 0, 0);
+  // Sparse architectural cross-ribs (every 4th column for clean sculptural cadence)
+  const ribIndices = [];
+  for (let c = 0; c < COLS; c += 4) {
+    for (let r = 0; r < ROWS - 1; r++) {
+      const i = r * COLS + c;
+      ribIndices.push(i, i + COLS);
+    }
+  }
+
+  // Sparse neural intersection nodes (every 4th col x every 3rd row)
+  const nodeIndices = [];
+  for (let r = 1; r < ROWS - 1; r += 3) {
+    for (let c = 2; c < COLS - 1; c += 4) {
+      nodeIndices.push(r * COLS + c);
+    }
+  }
+
+  const vBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  const aGrid = gl.getAttribLocation(program, "aGrid");
+  gl.enableVertexAttribArray(aGrid);
+  gl.vertexAttribPointer(aGrid, 2, gl.FLOAT, false, 0, 0);
+
+  const ribbonBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribbonBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ribbonIndices), gl.STATIC_DRAW);
+
+  const ribBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ribIndices), gl.STATIC_DRAW);
+
+  const nodeBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(nodeIndices), gl.STATIC_DRAW);
 
   const uTime = gl.getUniformLocation(program, "uTime");
   const uScroll = gl.getUniformLocation(program, "uScroll");
   const uResolution = gl.getUniformLocation(program, "uResolution");
   const uMouse = gl.getUniformLocation(program, "uMouse");
-  const uMouseVel = gl.getUniformLocation(program, "uMouseVel");
   const uMouseActive = gl.getUniformLocation(program, "uMouseActive");
-  const uDpr = gl.getUniformLocation(program, "uDpr");
+  const uPulsePos = gl.getUniformLocation(program, "uPulsePos");
+  const uPulseAge = gl.getUniformLocation(program, "uPulseAge");
   const uLightMode = gl.getUniformLocation(program, "uLightMode");
+  const uDpr = gl.getUniformLocation(program, "uDpr");
+  const uPassAlpha = gl.getUniformLocation(program, "uPassAlpha");
+  const uIsPoint = gl.getUniformLocation(program, "uIsPoint");
 
   let width = 1;
   let height = 1;
@@ -300,18 +265,10 @@ function initAntigravityField(canvas) {
   const startTime = performance.now();
   let lastFrame = startTime;
 
-  const mouse = { tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, targetActive: 0, active: 0 };
+  const mouse = { tx: 0, ty: 0, x: 0, y: 0, targetActive: 0, active: 0 };
+  const pulse = { x: 0, y: 0, start: -10000 };
   let smoothScroll = 0;
   let targetScroll = 0;
-
-  function applyBlendMode() {
-    lightMode = isLightTheme() ? 1 : 0;
-    if (lightMode) {
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    } else {
-      gl.blendFunc(gl.ONE, gl.ONE);
-    }
-  }
 
   function updateScrollTarget() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -326,7 +283,7 @@ function initAntigravityField(canvas) {
     canvas.height = Math.round(height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     updateScrollTarget();
-    applyBlendMode();
+    lightMode = isLightTheme() ? 1 : 0;
     renderFrame(performance.now());
   }
 
@@ -335,20 +292,13 @@ function initAntigravityField(canvas) {
     lastFrame = now;
     const elapsed = (now - startTime) * 0.001;
 
-    const mAlpha = 1 - Math.exp(-dt * 11);
-    const prevX = mouse.x;
-    const prevY = mouse.y;
+    const mAlpha = 1 - Math.exp(-dt * 9);
     mouse.x += (mouse.tx - mouse.x) * mAlpha;
     mouse.y += (mouse.ty - mouse.y) * mAlpha;
+    mouse.active += (mouse.targetActive - mouse.active) * (1 - Math.exp(-dt * 5));
+    smoothScroll += (targetScroll - smoothScroll) * (1 - Math.exp(-dt * 9));
 
-    const rawVx = (mouse.x - prevX) / dt;
-    const rawVy = (mouse.y - prevY) / dt;
-    const vAlpha = 1 - Math.exp(-dt * 8);
-    mouse.vx += (Math.max(-3, Math.min(3, rawVx)) - mouse.vx) * vAlpha;
-    mouse.vy += (Math.max(-3, Math.min(3, rawVy)) - mouse.vy) * vAlpha;
-    mouse.active += (mouse.targetActive - mouse.active) * (1 - Math.exp(-dt * 6));
-
-    smoothScroll += (targetScroll - smoothScroll) * (1 - Math.exp(-dt * 10));
+    const pulseAge = (now - pulse.start) * 0.001;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -357,12 +307,28 @@ function initAntigravityField(canvas) {
     gl.uniform1f(uScroll, smoothScroll);
     gl.uniform2f(uResolution, width, height);
     gl.uniform2f(uMouse, mouse.x, mouse.y);
-    gl.uniform2f(uMouseVel, mouse.vx * 0.14, mouse.vy * 0.14);
     gl.uniform1f(uMouseActive, mouse.active);
-    gl.uniform1f(uDpr, dpr);
+    gl.uniform2f(uPulsePos, pulse.x, pulse.y);
+    gl.uniform1f(uPulseAge, pulseAge);
     gl.uniform1f(uLightMode, lightMode);
+    gl.uniform1f(uDpr, dpr);
 
-    gl.drawArrays(gl.POINTS, 0, TOTAL);
+    // Pass 1: Primary flowing topographic ribbons
+    gl.uniform1f(uIsPoint, 0.0);
+    gl.uniform1f(uPassAlpha, 1.0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribbonBuf);
+    gl.drawElements(gl.LINES, ribbonIndices.length, gl.UNSIGNED_SHORT, 0);
+
+    // Pass 2: Subtle structural cross-ribs
+    gl.uniform1f(uPassAlpha, 0.42);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribBuf);
+    gl.drawElements(gl.LINES, ribIndices.length, gl.UNSIGNED_SHORT, 0);
+
+    // Pass 3: Sparse architectural neural nodes on elevated crests
+    gl.uniform1f(uIsPoint, 1.0);
+    gl.uniform1f(uPassAlpha, 1.15);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
+    gl.drawElements(gl.POINTS, nodeIndices.length, gl.UNSIGNED_SHORT, 0);
   }
 
   function loop(now) {
@@ -373,7 +339,7 @@ function initAntigravityField(canvas) {
   function syncLoop() {
     cancelAnimationFrame(rafId);
     rafId = 0;
-    applyBlendMode();
+    lightMode = isLightTheme() ? 1 : 0;
     if (motion.matches && !document.hidden) {
       lastFrame = performance.now();
       rafId = requestAnimationFrame(loop);
@@ -391,12 +357,19 @@ function initAntigravityField(canvas) {
     mouse.targetActive = event.pointerType === "touch" ? 0.65 : 1;
   }, { passive: true });
 
+  window.addEventListener("pointerdown", (event) => {
+    if (!motion.matches) return;
+    pulse.x = (event.clientX / Math.max(1, width)) * 2 - 1;
+    pulse.y = -((event.clientY / Math.max(1, height)) * 2 - 1);
+    pulse.start = performance.now();
+  }, { passive: true });
+
   document.documentElement.addEventListener("pointerleave", () => { mouse.targetActive = 0; });
   window.addEventListener("blur", () => { mouse.targetActive = 0; });
   window.addEventListener("scroll", updateScrollTarget, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("themechange", () => {
-    applyBlendMode();
+    lightMode = isLightTheme() ? 1 : 0;
     if (!rafId) renderFrame(performance.now());
   });
   motion.addEventListener("change", syncLoop);
@@ -406,46 +379,37 @@ function initAntigravityField(canvas) {
   syncLoop();
 }
 
-function initCanvas2DFallback(canvas, motion) {
+function initCanvas2DFallback(oldCanvas, motion) {
+  const canvas = oldCanvas.cloneNode(false);
+  oldCanvas.replaceWith(canvas);
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const palette = ["#3374f1", "#00bee8", "#1eb980", "#eab00d", "#f57829", "#e83556", "#9445eb"];
-  let w = 0, h = 0, pts = [];
-  const pointer = { x: -999, y: -999, active: false };
+  let w = 0, h = 0, t = 0;
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    pts = Array.from({ length: 72 }, (_, i) => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1.2 + Math.random() * 1.5,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: (Math.random() - 0.5) * 0.24,
-      color: palette[i % palette.length],
-    }));
     draw();
   }
 
   function draw() {
+    t += 0.014;
     ctx.clearRect(0, 0, w, h);
-    const base = isLightTheme() ? "#52525b" : "#c4c8d4";
-    for (const p of pts) {
-      p.x = (p.x + p.vx + w) % w;
-      p.y = (p.y + p.vy + h) % h;
-      const d = pointer.active ? Math.hypot(p.x - pointer.x, p.y - pointer.y) : 999;
-      const boost = Math.max(0, 1 - d / 230);
-      ctx.globalAlpha = 0.24 + boost * 0.66;
-      ctx.fillStyle = boost > 0.08 ? p.color : base;
+    ctx.strokeStyle = isLightTheme() ? "rgba(24,24,27,0.14)" : "rgba(244,244,245,0.14)";
+    ctx.lineWidth = 1;
+    for (let row = 0; row < 12; row++) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r + boost * 2, 0, Math.PI * 2);
-      ctx.fill();
+      const baseY = h * (0.2 + row * 0.06);
+      for (let x = 0; x <= w; x += 28) {
+        const y = baseY + Math.sin(x * 0.006 + t + row * 0.45) * 18;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1;
     if (motion.matches && !document.hidden) requestAnimationFrame(draw);
   }
 
-  window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
   resize();
 }
