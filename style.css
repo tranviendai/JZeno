@@ -438,34 +438,58 @@ img { max-width: 100%; }
   position: absolute;
   inset-block-start: calc(100% + 0.7rem);
   inset-inline-end: 0;
-  inline-size: min(460px, 100vw - 2rem);
-  max-block-size: min(68vh, 440px);
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.22rem;
+  inline-size: min(470px, 100vw - 2rem);
+  max-block-size: min(70vh, 460px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 1.05rem;
-  padding: 0.5rem;
   background: var(--surface-solid);
   color: var(--ink);
   box-shadow: 0 1.2rem 2.8rem var(--shadow);
 }
-.locale-panel button {
-  min-block-size: 42px;
+.locale-search-wrap {
+  padding: 0.55rem 0.55rem 0.45rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-solid);
+  flex: none;
+}
+.locale-search {
+  width: 100%;
+  min-block-size: 38px;
+  padding: 0.42rem 0.78rem;
+  border-radius: 0.62rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: 500 0.86rem/1.3 inherit;
+}
+.locale-search::placeholder { color: var(--subtle); }
+.locale-search:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.locale-list {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem;
+  padding: 0.48rem;
+}
+.locale-list button {
+  min-block-size: 40px;
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.44rem 0.64rem;
+  padding: 0.42rem 0.62rem;
   border-radius: 0.55rem;
-  font: 600 0.85rem/1.25 inherit;
+  font: 600 0.84rem/1.25 inherit;
   color: inherit;
   border: 0;
   background: transparent;
   cursor: pointer;
   text-align: start;
 }
-.locale-panel button:is(:hover, [aria-pressed="true"]) { background: var(--accent-quiet); }
+.locale-list button[hidden] { display: none; }
+.locale-list button:is(:hover, [aria-pressed="true"]) { background: var(--accent-quiet); }
 .locale-menu:not([open]) .locale-panel { display: none; }
 
 .nav-toggle {

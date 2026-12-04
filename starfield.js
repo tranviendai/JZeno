@@ -1,22 +1,21 @@
-// JZeno Signature 3D Neural Latent Manifold (GPU WebGL)
-// Flowing monochrome 3D topographic ribbons, structural ribs, neural crest nodes,
-// interactive 3D cursor sculpting peak, and click-triggered 3D harmonic shockwaves.
+// JZeno Signature 3D Liquid Silk & Obsidian Satin Fluid Shader (GPU WebGL)
+// Real-time 3D normal-lit organic flowing folds — zero grids, zero dot clouds.
+// Adapts seamlessly to White (porcelain silk) and Black (liquid obsidian) themes at 60-120fps.
 
 const canvas = document.querySelector("#starfield");
-if (canvas) initNeuralManifold(canvas);
+if (canvas) initLiquidSilk(canvas);
 
 function isLightTheme() {
   return document.documentElement.dataset.theme === "light";
 }
 
-function initNeuralManifold(canvas) {
+function initLiquidSilk(canvas) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: true,
+    alpha: false,
+    antialias: false,
     depth: false,
     powerPreference: "high-performance",
-    premultipliedAlpha: true,
   });
 
   if (!gl) {
@@ -25,133 +24,132 @@ function initNeuralManifold(canvas) {
   }
 
   const VERT_SRC = `
-    precision highp float;
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
 
-    attribute vec2 aGrid; // u in [-1..1], v in [-1..1]
+  const FRAG_SRC = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
+
+    varying vec2 vUv;
 
     uniform float uTime;
-    uniform float uScroll;       // 0..1 page progress
+    uniform float uScroll;      // 0..1 page progress
     uniform vec2  uResolution;
-    uniform vec2  uMouse;        // NDC -1..1
-    uniform float uMouseActive;  // 0..1
-    uniform vec2  uPulsePos;     // NDC of last click
-    uniform float uPulseAge;     // seconds since last click
-    uniform mediump float uLightMode;    // 0.0 dark, 1.0 light
-    uniform float uDpr;
-    uniform float uPassAlpha;    // per-pass intensity (ribbons vs ribs vs nodes)
-    uniform mediump float uIsPoint;      // 0.0 line, 1.0 node point
-
-    varying float vAlpha;
-    varying float vHighlight;
+    uniform vec2  uMouse;       // 0..1 screen space
+    uniform vec2  uMouseVel;    // smoothed pointer velocity
+    uniform float uMouseActive; // 0..1
+    uniform vec2  uPulsePos;    // 0..1 last click
+    uniform float uPulseAge;    // seconds since last click
+    uniform float uLightMode;   // 0.0 dark, 1.0 light
 
     mat2 rot2(float a) {
       float s = sin(a), c = cos(a);
       return mat2(c, -s, s, c);
     }
 
-    // Layered harmonic latent-manifold elevation
-    float manifoldHeight(vec2 uv, float t, float scroll) {
-      float w1 = sin(uv.x * 2.9 + t * 0.55 + uv.y * 1.35) * 0.22;
-      float w2 = cos(uv.y * 3.4 - t * 0.42 + uv.x * 1.15) * 0.16;
-      float w3 = sin((uv.x - uv.y) * 4.6 + t * 0.72) * 0.075;
-      // Subtle architectural saddle twist morphing with scroll
-      float arch = (uv.x * uv.x - uv.y * uv.y) * mix(0.08, -0.18, smoothstep(0.3, 0.9, scroll));
-      return w1 + w2 + w3 + arch;
+    // Smooth non-grid organic 3D draped silk heightfield
+    float silkHeight(vec2 p, float t, float scroll) {
+      // Gently rotate drapery flow angle as user scrolls
+      vec2 q = rot2(-0.34 + scroll * 0.55) * p;
+      q.y -= scroll * 1.15;
+
+      // Two-stage smooth domain warp for natural flowing fabric folds
+      vec2 warp1 = vec2(
+        sin(q.y * 1.85 + t * 0.36 + q.x * 0.65),
+        cos(q.x * 1.65 - t * 0.30 + q.y * 0.55)
+      );
+      vec2 r = q + warp1 * 0.44;
+
+      vec2 warp2 = vec2(
+        sin(r.x * 2.35 - r.y * 1.45 + t * 0.24),
+        cos(r.y * 2.15 + r.x * 1.25 - t * 0.28)
+      );
+      vec2 s = r + warp2 * 0.26;
+
+      float h = 0.0;
+      h += sin(s.x * 2.25 + s.y * 0.85 + t * 0.22) * 0.48;
+      h += cos(s.y * 2.60 - s.x * 1.10 - t * 0.18) * 0.32;
+      h += sin((s.x * 0.8 + s.y * 1.4) * 3.1 + t * 0.30) * 0.16;
+
+      // Cursor fluid wake & gentle 3D dimple/ridge sculpting
+      vec2 mp = (uMouse - 0.5) * vec2(uResolution.x / max(uResolution.y, 1.0), 1.0) * 2.1;
+      vec2 dm = p - mp;
+      float d2 = dot(dm, dm);
+      float cursorField = exp(-d2 * 2.6) * uMouseActive;
+      float wake = sin(sqrt(d2 + 0.0004) * 9.5 - t * 3.6) * exp(-d2 * 1.8) * 0.12 * uMouseActive;
+      float drag = dot(dm, uMouseVel) * cursorField * 0.9;
+      h += cursorField * 0.36 + wake + drag;
+
+      // Click-triggered concentric 3D liquid ripple across the silk
+      vec2 pp = (uPulsePos - 0.5) * vec2(uResolution.x / max(uResolution.y, 1.0), 1.0) * 2.1;
+      float dp = length(p - pp);
+      float waveFront = uPulseAge * 1.15;
+      float band = (dp - waveFront) * 4.4;
+      float pulseEnv = exp(-(band * band)) * exp(-uPulseAge * 1.15) * step(0.0, uPulseAge) * step(uPulseAge, 4.2);
+      h += sin((dp - waveFront) * 14.0) * pulseEnv * 0.28;
+
+      return h;
     }
 
     void main() {
       float aspect = uResolution.x / max(uResolution.y, 1.0);
-      vec2 uv = aGrid;
+      vec2 p = (vUv - 0.5) * vec2(aspect, 1.0) * 2.1;
 
-      // Base 3D architectural manifold plane
-      float x = uv.x * 2.55;
-      float z = uv.y * 1.85;
-      float y = manifoldHeight(uv, uTime, uScroll);
+      // Compute true 3D surface normal via central differences
+      float eps = 0.018;
+      float hC = silkHeight(p, uTime, uScroll);
+      float hX = silkHeight(p + vec2(eps, 0.0), uTime, uScroll);
+      float hY = silkHeight(p + vec2(0.0, eps), uTime, uScroll);
+      vec3 N = normalize(vec3((hC - hX) / eps * 0.34, (hC - hY) / eps * 0.34, 1.0));
 
-      // Smooth scroll-driven 3D camera sculpture morph
-      // Hero -> deep oblique horizon; Projects -> sleek canopy; Lower -> twisted arch
-      float pitch = mix(0.68, 0.44, smoothstep(0.0, 0.5, uScroll)) + 0.24 * smoothstep(0.5, 1.0, uScroll);
-      float yaw = -0.22 + uScroll * 0.58 + sin(uTime * 0.12) * 0.06;
-      float roll = sin(uScroll * 3.14159) * 0.14;
+      // Moving 3D studio key light softly influenced by cursor & scroll
+      vec2 lightXY = mix(
+        vec2(0.55 * cos(uTime * 0.12 + uScroll * 1.2), 0.55 * sin(uTime * 0.10) + 0.25),
+        (uMouse - 0.5) * vec2(aspect, 1.0) * 1.6,
+        0.55 * uMouseActive
+      );
+      vec3 L = normalize(vec3(lightXY - p * 0.35, 1.15));
+      vec3 V = vec3(0.0, 0.0, 1.0);
+      vec3 H = normalize(L + V);
 
-      // Map cursor & click pulse smoothly onto manifold space
-      vec2 mouseUV = vec2(uMouse.x * 0.85, -uMouse.y * 0.95);
-      float mDist = length((uv - mouseUV) * vec2(1.0, 0.85));
-      float cursorLift = exp(-mDist * mDist * 4.8) * 0.52 * uMouseActive;
-      float cursorWave = sin(mDist * 14.0 - uTime * 3.8) * exp(-mDist * 3.2) * 0.065 * uMouseActive;
+      // Soft sculptural wrap diffuse + liquid satin specular + subtle rim
+      float ndl = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
+      float spec = pow(max(0.0, dot(N, H)), 14.0);
+      float sheen = pow(max(0.0, 1.0 - max(0.0, dot(N, V))), 2.2);
 
-      // Click-triggered radial 3D acoustic shockwave propagating across the surface
-      vec2 pulseUV = vec2(uPulsePos.x * 0.85, -uPulsePos.y * 0.95);
-      float pDist = length((uv - pulseUV) * vec2(1.0, 0.85));
-      float waveFront = uPulseAge * 1.45;
-      float ringDelta = (pDist - waveFront) * 5.2;
-      float ringBand = exp(-(ringDelta * ringDelta));
-      float pulseDecay = exp(-uPulseAge * 1.35) * step(0.0, uPulseAge) * step(uPulseAge, 3.8);
-      float pulseLift = sin((pDist - waveFront) * 16.0) * ringBand * pulseDecay * 0.34;
+      // Subtle architectural vignette so edges rest calm and pure
+      float vig = smoothstep(1.65, 0.25, length((vUv - 0.5) * vec2(1.05, 1.15)));
+      float fold = clamp(hC * 0.35 + 0.5, 0.0, 1.0);
 
-      y += cursorLift + cursorWave + pulseLift;
+      // === Dark Mode: Liquid Obsidian & Brushed Titanium Satin ===
+      vec3 darkBase = vec3(0.031, 0.035, 0.047);     // #08090c
+      vec3 darkMid  = vec3(0.082, 0.088, 0.108);     // soft obsidian fold
+      vec3 darkHigh = vec3(0.195, 0.205, 0.235);     // brushed titanium sheen
+      vec3 darkCol = mix(darkBase, darkMid, ndl * 0.72 + fold * 0.28);
+      darkCol += (darkHigh - darkBase) * (spec * 0.55 + sheen * 0.28) * (0.65 + 0.35 * vig);
+      darkCol = mix(darkBase, darkCol, 0.32 + 0.68 * vig);
 
-      // Subtle architectural curvature around Y on lower sections
-      float curveAmt = smoothstep(0.52, 0.96, uScroll) * 0.38;
-      vec3 pos = vec3(x, y - 0.12, z);
-      pos.y -= (pos.x * pos.x) * curveAmt * 0.12;
+      // === Light Mode: Sculpted Alabaster & Porcelain White Silk ===
+      vec3 lightBase   = vec3(1.000, 1.000, 1.000);  // #ffffff
+      vec3 lightShadow = vec3(0.905, 0.912, 0.928);  // delicate porcelain shadow
+      vec3 lightDeep   = vec3(0.845, 0.854, 0.876);  // sculpted satin crease
+      float lightShade = (1.0 - ndl) * 0.62 + (1.0 - fold) * 0.25 + sheen * 0.35;
+      vec3 lightCol = mix(lightBase, lightShadow, clamp(lightShade, 0.0, 1.0));
+      lightCol = mix(lightCol, lightDeep, clamp(sheen * 0.55, 0.0, 0.65));
+      lightCol = mix(lightCol, lightBase, clamp(spec * 0.78, 0.0, 0.85));
+      lightCol = mix(lightBase, lightCol, 0.28 + 0.72 * vig);
 
-      // Apply 3D rotations + subtle mouse parallax camera sway
-      pos.xy = rot2(roll) * pos.xy;
-      pos.xz = rot2(yaw + uMouse.x * 0.09 * uMouseActive) * pos.xz;
-      pos.yz = rot2(pitch - uMouse.y * 0.07 * uMouseActive) * pos.yz;
-
-      float camZ = 3.55;
-      float depth = max(0.65, camZ - pos.z);
-      float invZ = 1.72 / depth;
-      vec2 ndc = vec2(pos.x * invZ / aspect, pos.y * invZ);
-
-      gl_Position = vec4(ndc, 0.0, 1.0);
-
-      // Vignette edges smoothly so lines fade effortlessly into the pure canvas
-      float edgeFade = smoothstep(1.04, 0.45, max(abs(uv.x), abs(uv.y)));
-      float depthFade = smoothstep(5.4, 1.7, depth);
-      float crest = clamp((y + 0.15) * 0.85, 0.0, 1.0);
-      float energy = clamp(cursorLift * 2.1 + abs(pulseLift) * 2.8, 0.0, 1.0);
-
-      vHighlight = clamp(crest * 0.45 + energy * 0.9, 0.0, 1.0);
-
-      float baseOpacity = mix(0.28, 0.24, uLightMode);
-      float boostOpacity = mix(0.62, 0.56, uLightMode);
-      vAlpha = clamp((baseOpacity + vHighlight * boostOpacity) * edgeFade * depthFade * uPassAlpha, 0.0, 0.94);
-
-      if (uIsPoint > 0.5) {
-        float ptSize = (2.6 + energy * 3.8 + crest * 1.3) * invZ * uDpr;
-        gl_PointSize = clamp(ptSize, 1.8, 10.0);
-      } else {
-        gl_PointSize = 1.0;
-      }
-    }
-  `;
-
-  const FRAG_SRC = `
-    precision mediump float;
-    uniform mediump float uLightMode;
-    uniform mediump float uIsPoint;
-    varying float vAlpha;
-    varying float vHighlight;
-
-    void main() {
-      float mask = 1.0;
-      if (uIsPoint > 0.5) {
-        vec2 p = gl_PointCoord - 0.5;
-        float r2 = dot(p, p);
-        if (r2 > 0.25) discard;
-        mask = smoothstep(0.25, 0.03, r2);
-      }
-
-      // Pure architectural monochrome: platinum-white on dark, crisp graphite-ink on light
-      vec3 darkCol  = mix(vec3(0.68, 0.71, 0.78), vec3(1.0, 1.0, 1.0), vHighlight);
-      vec3 lightCol = mix(vec3(0.32, 0.34, 0.40), vec3(0.035, 0.035, 0.045), vHighlight);
-      vec3 col = mix(darkCol, lightCol, uLightMode);
-
-      float a = vAlpha * mask;
-      gl_FragColor = vec4(col * a, a);
+      vec3 finalCol = mix(darkCol, lightCol, uLightMode);
+      gl_FragColor = vec4(finalCol, 1.0);
     }
   `;
 
@@ -183,90 +181,35 @@ function initNeuralManifold(canvas) {
   }
 
   gl.useProgram(program);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  // Build structured 52 x 26 precision 3D topographic manifold mesh
-  const COLS = 52;
-  const ROWS = 26;
-  const verts = new Float32Array(COLS * ROWS * 2);
-  for (let r = 0; r < ROWS; r++) {
-    const v = (r / (ROWS - 1)) * 2 - 1;
-    for (let c = 0; c < COLS; c++) {
-      const u = (c / (COLS - 1)) * 2 - 1;
-      const idx = (r * COLS + c) * 2;
-      verts[idx] = u;
-      verts[idx + 1] = v;
-    }
-  }
-
-  // Primary horizontal flowing contour ribbons
-  const ribbonIndices = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS - 1; c++) {
-      const i = r * COLS + c;
-      ribbonIndices.push(i, i + 1);
-    }
-  }
-
-  // Sparse architectural cross-ribs (every 4th column for clean sculptural cadence)
-  const ribIndices = [];
-  for (let c = 0; c < COLS; c += 4) {
-    for (let r = 0; r < ROWS - 1; r++) {
-      const i = r * COLS + c;
-      ribIndices.push(i, i + COLS);
-    }
-  }
-
-  // Sparse neural intersection nodes (every 4th col x every 3rd row)
-  const nodeIndices = [];
-  for (let r = 1; r < ROWS - 1; r += 3) {
-    for (let c = 2; c < COLS - 1; c += 4) {
-      nodeIndices.push(r * COLS + c);
-    }
-  }
-
-  const vBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
-  const aGrid = gl.getAttribLocation(program, "aGrid");
-  gl.enableVertexAttribArray(aGrid);
-  gl.vertexAttribPointer(aGrid, 2, gl.FLOAT, false, 0, 0);
-
-  const ribbonBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribbonBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ribbonIndices), gl.STATIC_DRAW);
-
-  const ribBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ribIndices), gl.STATIC_DRAW);
-
-  const nodeBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(nodeIndices), gl.STATIC_DRAW);
+  const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(program, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   const uTime = gl.getUniformLocation(program, "uTime");
   const uScroll = gl.getUniformLocation(program, "uScroll");
   const uResolution = gl.getUniformLocation(program, "uResolution");
   const uMouse = gl.getUniformLocation(program, "uMouse");
+  const uMouseVel = gl.getUniformLocation(program, "uMouseVel");
   const uMouseActive = gl.getUniformLocation(program, "uMouseActive");
   const uPulsePos = gl.getUniformLocation(program, "uPulsePos");
   const uPulseAge = gl.getUniformLocation(program, "uPulseAge");
   const uLightMode = gl.getUniformLocation(program, "uLightMode");
-  const uDpr = gl.getUniformLocation(program, "uDpr");
-  const uPassAlpha = gl.getUniformLocation(program, "uPassAlpha");
-  const uIsPoint = gl.getUniformLocation(program, "uIsPoint");
 
   let width = 1;
   let height = 1;
-  let dpr = 1;
   let rafId = 0;
   let lightMode = isLightTheme() ? 1 : 0;
+  let targetLight = lightMode;
   const startTime = performance.now();
   let lastFrame = startTime;
 
-  const mouse = { tx: 0, ty: 0, x: 0, y: 0, targetActive: 0, active: 0 };
-  const pulse = { x: 0, y: 0, start: -10000 };
+  const mouse = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5, vx: 0, vy: 0, targetActive: 0, active: 0 };
+  const pulse = { x: 0.5, y: 0.5, start: -10000 };
   let smoothScroll = 0;
   let targetScroll = 0;
 
@@ -278,12 +221,13 @@ function initNeuralManifold(canvas) {
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    // Silk folds are smooth low-frequency surfaces — 0.75x scale looks identically smooth at 2x speed!
+    const scale = width > 900 ? 0.75 : 0.85;
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
     updateScrollTarget();
-    lightMode = isLightTheme() ? 1 : 0;
+    targetLight = isLightTheme() ? 1 : 0;
     renderFrame(performance.now());
   }
 
@@ -292,43 +236,35 @@ function initNeuralManifold(canvas) {
     lastFrame = now;
     const elapsed = (now - startTime) * 0.001;
 
-    const mAlpha = 1 - Math.exp(-dt * 9);
+    const mAlpha = 1 - Math.exp(-dt * 8);
+    const prevX = mouse.x;
+    const prevY = mouse.y;
     mouse.x += (mouse.tx - mouse.x) * mAlpha;
     mouse.y += (mouse.ty - mouse.y) * mAlpha;
-    mouse.active += (mouse.targetActive - mouse.active) * (1 - Math.exp(-dt * 5));
-    smoothScroll += (targetScroll - smoothScroll) * (1 - Math.exp(-dt * 9));
+
+    const rawVx = (mouse.x - prevX) / dt;
+    const rawVy = (mouse.y - prevY) / dt;
+    const vAlpha = 1 - Math.exp(-dt * 7);
+    mouse.vx += (Math.max(-2, Math.min(2, rawVx)) - mouse.vx) * vAlpha;
+    mouse.vy += (Math.max(-2, Math.min(2, rawVy)) - mouse.vy) * vAlpha;
+    mouse.active += (mouse.targetActive - mouse.active) * (1 - Math.exp(-dt * 4.5));
+
+    smoothScroll += (targetScroll - smoothScroll) * (1 - Math.exp(-dt * 8));
+    lightMode += (targetLight - lightMode) * (1 - Math.exp(-dt * 12));
 
     const pulseAge = (now - pulse.start) * 0.001;
-
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.uniform1f(uTime, elapsed);
     gl.uniform1f(uScroll, smoothScroll);
     gl.uniform2f(uResolution, width, height);
     gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.uniform2f(uMouseVel, mouse.vx * 0.25, mouse.vy * 0.25);
     gl.uniform1f(uMouseActive, mouse.active);
     gl.uniform2f(uPulsePos, pulse.x, pulse.y);
     gl.uniform1f(uPulseAge, pulseAge);
     gl.uniform1f(uLightMode, lightMode);
-    gl.uniform1f(uDpr, dpr);
 
-    // Pass 1: Primary flowing topographic ribbons
-    gl.uniform1f(uIsPoint, 0.0);
-    gl.uniform1f(uPassAlpha, 1.0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribbonBuf);
-    gl.drawElements(gl.LINES, ribbonIndices.length, gl.UNSIGNED_SHORT, 0);
-
-    // Pass 2: Subtle structural cross-ribs
-    gl.uniform1f(uPassAlpha, 0.42);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribBuf);
-    gl.drawElements(gl.LINES, ribIndices.length, gl.UNSIGNED_SHORT, 0);
-
-    // Pass 3: Sparse architectural neural nodes on elevated crests
-    gl.uniform1f(uIsPoint, 1.0);
-    gl.uniform1f(uPassAlpha, 1.15);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
-    gl.drawElements(gl.POINTS, nodeIndices.length, gl.UNSIGNED_SHORT, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
   function loop(now) {
@@ -339,11 +275,12 @@ function initNeuralManifold(canvas) {
   function syncLoop() {
     cancelAnimationFrame(rafId);
     rafId = 0;
-    lightMode = isLightTheme() ? 1 : 0;
+    targetLight = isLightTheme() ? 1 : 0;
     if (motion.matches && !document.hidden) {
       lastFrame = performance.now();
       rafId = requestAnimationFrame(loop);
     } else {
+      lightMode = targetLight;
       mouse.targetActive = 0;
       mouse.active = 0;
       renderFrame(performance.now());
@@ -352,15 +289,15 @@ function initNeuralManifold(canvas) {
 
   window.addEventListener("pointermove", (event) => {
     if (!motion.matches) return;
-    mouse.tx = (event.clientX / Math.max(1, width)) * 2 - 1;
-    mouse.ty = -((event.clientY / Math.max(1, height)) * 2 - 1);
-    mouse.targetActive = event.pointerType === "touch" ? 0.65 : 1;
+    mouse.tx = event.clientX / Math.max(1, width);
+    mouse.ty = 1 - event.clientY / Math.max(1, height);
+    mouse.targetActive = event.pointerType === "touch" ? 0.6 : 1;
   }, { passive: true });
 
   window.addEventListener("pointerdown", (event) => {
     if (!motion.matches) return;
-    pulse.x = (event.clientX / Math.max(1, width)) * 2 - 1;
-    pulse.y = -((event.clientY / Math.max(1, height)) * 2 - 1);
+    pulse.x = event.clientX / Math.max(1, width);
+    pulse.y = 1 - event.clientY / Math.max(1, height);
     pulse.start = performance.now();
   }, { passive: true });
 
@@ -369,8 +306,11 @@ function initNeuralManifold(canvas) {
   window.addEventListener("scroll", updateScrollTarget, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("themechange", () => {
-    lightMode = isLightTheme() ? 1 : 0;
-    if (!rafId) renderFrame(performance.now());
+    targetLight = isLightTheme() ? 1 : 0;
+    if (!rafId) {
+      lightMode = targetLight;
+      renderFrame(performance.now());
+    }
   });
   motion.addEventListener("change", syncLoop);
   document.addEventListener("visibilitychange", syncLoop);
@@ -384,32 +324,22 @@ function initCanvas2DFallback(oldCanvas, motion) {
   oldCanvas.replaceWith(canvas);
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  let w = 0, h = 0, t = 0;
-
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-    draw();
-  }
 
   function draw() {
-    t += 0.014;
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = isLightTheme() ? "rgba(24,24,27,0.14)" : "rgba(244,244,245,0.14)";
-    ctx.lineWidth = 1;
-    for (let row = 0; row < 12; row++) {
-      ctx.beginPath();
-      const baseY = h * (0.2 + row * 0.06);
-      for (let x = 0; x <= w; x += 28) {
-        const y = baseY + Math.sin(x * 0.006 + t + row * 0.45) * 18;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+    const w = canvas.width = window.innerWidth;
+    const h = canvas.height = window.innerHeight;
+    const g = ctx.createRadialGradient(w * 0.65, h * 0.3, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+    if (isLightTheme()) {
+      g.addColorStop(0, "#eef0f4");
+      g.addColorStop(1, "#ffffff");
+    } else {
+      g.addColorStop(0, "#15171f");
+      g.addColorStop(1, "#08090c");
     }
-    if (motion.matches && !document.hidden) requestAnimationFrame(draw);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
   }
-
-  window.addEventListener("resize", resize, { passive: true });
-  resize();
+  window.addEventListener("resize", draw, { passive: true });
+  window.addEventListener("themechange", draw);
+  draw();
 }
