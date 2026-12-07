@@ -696,6 +696,14 @@ img { max-width: 100%; }
   border-color: var(--line-hover);
   background: var(--surface-hover);
 }
+.hero-app-pill--more {
+  padding-inline: 0.72rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.hero-app-pill--more:hover { color: var(--ink); }
 
 /* Personal Portrait Card (Static on Scroll) */
 .portrait-stage {
@@ -773,6 +781,23 @@ img { max-width: 100%; }
 
 .heading-text { min-width: 0; overflow-wrap: anywhere; }
 
+.section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 1.7rem;
+  padding-inline: 0.55rem;
+  border-radius: 99rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .section h2 .icon-tile {
   width: clamp(2.3rem, 3.8vw, 2.85rem);
   height: clamp(2.3rem, 3.8vw, 2.85rem);
@@ -808,7 +833,8 @@ img { max-width: 100%; }
   border-color: var(--line-hover);
 }
 
-.project-link {
+.project-link,
+.project-row {
   position: relative;
   z-index: 1;
   display: grid;
@@ -837,14 +863,19 @@ img { max-width: 100%; }
   transition: transform 220ms ease;
 }
 .project:hover .project-icon img { transform: scale(1.05); }
+[data-project="mactranslator"] .project-icon {
+  background: linear-gradient(155deg, #2ca9f7, #1c5df2);
+}
+[data-project="mactranslator"] .project-icon img { transform: scale(1.03); }
+[data-project="mactranslator"]:hover .project-icon img { transform: scale(1.08); }
 
 .project-body { min-width: 0; }
 
 .project-title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45rem 0.75rem;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
   margin-bottom: 0.35rem;
 }
 
@@ -852,6 +883,21 @@ img { max-width: 100%; }
   font-size: clamp(1.35rem, 2.3vw, 1.7rem);
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+
+.project-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.56rem;
+  border-radius: 99rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .project-domain {
@@ -883,11 +929,33 @@ img { max-width: 100%; }
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
-.project:hover .project-cta,
-.project:focus-within .project-cta {
+.project-link:hover .project-cta,
+.project-link:focus-visible .project-cta,
+.project-cta--store:hover,
+.project-cta--store:focus-visible {
   background: var(--btn-bg);
   border-color: var(--btn-bg);
   color: var(--btn-ink);
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.project-cta--store {
+  padding: 0.56rem 0.92rem;
+  font-size: 0.84rem;
+}
+
+.store-icon {
+  width: 0.96rem;
+  height: 0.96rem;
+  flex: none;
+  fill: currentColor;
 }
 
 .cta-arrow {
@@ -900,7 +968,8 @@ img { max-width: 100%; }
   stroke-linejoin: round;
   transition: transform 180ms ease;
 }
-.project:hover .cta-arrow { transform: translate(2px, -2px); }
+.project-link:hover .cta-arrow,
+.project-cta--store:hover .cta-arrow { transform: translate(2px, -2px); }
 
 /* ==========================================================================
    3. Work Experience
@@ -1105,10 +1174,16 @@ img { max-width: 100%; }
   .portrait-stage { grid-row: 1; justify-self: center; max-width: 18rem; }
 }
 
+@media (max-width: 56rem) {
+  .project-row { grid-template-columns: auto minmax(0, 1fr); gap: 0.95rem 1.15rem; }
+  .project-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
 @media (max-width: 44rem) {
   .shell { width: calc(100% - 1.75rem); }
   .project-link { grid-template-columns: auto minmax(0, 1fr); gap: 0.95rem 1.1rem; }
   .project-cta { grid-column: 1 / -1; justify-self: start; }
+  .project-cta--store { grid-column: auto; }
   .timeline { grid-template-columns: 1fr; }
   .timeline .role-card:last-child { grid-column: auto; }
 }

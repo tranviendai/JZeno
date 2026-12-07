@@ -1,4 +1,4 @@
-import { translations } from "./translations.js?v=7";
+import { translations } from "./translations.js?v=8";
 
 const selectors = [
   'nav a[href="#about"] .nav-label', 'nav a[href="#projects"] .nav-label', 'nav a[href="#contact"] .nav-label',
@@ -11,6 +11,14 @@ const selectors = [
   'a[href="https://pandlish.online/"] .project-desc', '.project-cta-text', '#contact h2 .heading-text',
   'a[href="https://habicat.online/"] .project-desc', '#education .company',
   'a[href="https://montune.online/"] .project-desc',
+  '.project-status',
+  '#project-offiscan .project-desc',
+  '#project-mactranslator .project-desc',
+  '#project-mochipaws .project-desc',
+  '#project-mochibrawl .project-desc',
+  '#project-mochiforge .project-desc',
+  '#project-pokofish .project-desc',
+  '#project-pocketchess .project-desc',
 ];
 const nodes = selectors.map((selector) => document.querySelector(selector));
 const english = nodes.map((node) => node?.textContent.trim() ?? "");
@@ -683,6 +691,19 @@ function applyLanguage(code) {
     const title = link.querySelector("h3")?.textContent ?? "";
     link.setAttribute("aria-label", `${title} · ${words[20]}`);
   }
+
+  const comingSoon = words[25] ?? english[25];
+  for (const card of document.querySelectorAll(".project--store")) {
+    const badge = card.querySelector(".project-status");
+    if (badge) badge.textContent = comingSoon;
+    const title = card.querySelector("h3")?.textContent ?? "";
+    for (const storeLink of card.querySelectorAll(".project-cta--store")) {
+      const storeName = storeLink.dataset.store ?? storeLink.textContent.trim();
+      storeLink.setAttribute("aria-label", `${title} · ${storeName} · ${comingSoon}`);
+    }
+  }
+
+  document.querySelector(".hero-app-pill--more")?.setAttribute("aria-label", `${words[1]} · 10`);
 
   const railLabels = [
     ["top", "JZeno"],
