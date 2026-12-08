@@ -817,6 +817,44 @@ img { max-width: 100%; }
 /* ==========================================================================
    2. Personal Projects — Clean, Basic, Straightforward List Presentation
    ========================================================================== */
+.project-groups {
+  display: grid;
+  gap: clamp(1.9rem, 3.8vw, 2.7rem);
+}
+
+.project-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+  padding-inline: 0.15rem;
+}
+
+.project-group-title {
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.project-group-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.3rem;
+  padding-inline: 0.38rem;
+  border-radius: 99rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
 .projects-list {
   display: grid;
   gap: 0.9rem;
@@ -885,25 +923,38 @@ img { max-width: 100%; }
   overflow-wrap: anywhere;
 }
 
-.project-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.16rem 0.56rem;
-  border-radius: 99rem;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
 .project-domain {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
   color: var(--subtle);
+}
+
+.project-domain--link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 99rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+.project-domain--link:hover,
+.project-domain--link:focus-visible {
+  color: var(--ink);
+  border-color: var(--line-hover);
+  background: var(--surface-hover);
+}
+.domain-arrow {
+  width: 0.76rem;
+  height: 0.76rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
 }
 
 .project-desc {
@@ -947,15 +998,21 @@ img { max-width: 100%; }
 }
 
 .project-cta--store {
-  padding: 0.56rem 0.92rem;
+  padding: 0.56rem 0.95rem 0.56rem 0.72rem;
   font-size: 0.84rem;
+  gap: 0.48rem;
 }
 
 .store-icon {
-  width: 0.96rem;
-  height: 0.96rem;
+  display: block;
+  width: 1.12rem;
+  height: 1.12rem;
   flex: none;
-  fill: currentColor;
+  overflow: visible;
+}
+.store-icon--play {
+  width: 1.08rem;
+  height: 1.08rem;
 }
 
 .cta-arrow {

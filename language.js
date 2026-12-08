@@ -1,4 +1,4 @@
-import { translations } from "./translations.js?v=8";
+import { translations } from "./translations.js?v=9";
 
 const selectors = [
   'nav a[href="#about"] .nav-label', 'nav a[href="#projects"] .nav-label', 'nav a[href="#contact"] .nav-label',
@@ -8,9 +8,9 @@ const selectors = [
   '.timeline li:nth-child(3) h3', '.timeline li:nth-child(3) .role-desc',
   '.timeline li:nth-child(4) h3', '.timeline li:nth-child(4) .role-desc',
   '#education h2 .heading-text', '#education h3', '#projects h2 .heading-text',
-  'a[href="https://pandlish.online/"] .project-desc', '.project-cta-text', '#contact h2 .heading-text',
-  'a[href="https://habicat.online/"] .project-desc', '#education .company',
-  'a[href="https://montune.online/"] .project-desc',
+  '#project-pandlish .project-desc', '.project-cta-text', '#contact h2 .heading-text',
+  '#project-habicat .project-desc', '#education .company',
+  '#project-montune .project-desc',
   '.project-status',
   '#project-offiscan .project-desc',
   '#project-mactranslator .project-desc',
@@ -19,6 +19,8 @@ const selectors = [
   '#project-mochiforge .project-desc',
   '#project-pokofish .project-desc',
   '#project-pocketchess .project-desc',
+  '[data-group-label="apps"]',
+  '[data-group-label="games"]',
 ];
 const nodes = selectors.map((selector) => document.querySelector(selector));
 const english = nodes.map((node) => node?.textContent.trim() ?? "");
@@ -685,21 +687,23 @@ function applyLanguage(code) {
   document.documentElement.dir = RTL_LANGS.has(code) ? "rtl" : "ltr";
   document.querySelector("#main-navigation")?.setAttribute("aria-label", `${words[1]} · ${words[0]} · ${words[2]}`);
 
+  const visitWebsite = words[20] || "Visit website";
   for (const link of document.querySelectorAll(".project-link")) {
     const cta = link.querySelector(".project-cta-text");
-    if (cta) cta.textContent = words[20];
+    if (cta) cta.textContent = visitWebsite;
     const title = link.querySelector("h3")?.textContent ?? "";
-    link.setAttribute("aria-label", `${title} · ${words[20]}`);
+    link.setAttribute("aria-label", `${title} · ${visitWebsite}`);
   }
 
-  const comingSoon = words[25] ?? english[25];
   for (const card of document.querySelectorAll(".project--store")) {
-    const badge = card.querySelector(".project-status");
-    if (badge) badge.textContent = comingSoon;
     const title = card.querySelector("h3")?.textContent ?? "";
+    const domainLink = card.querySelector(".project-domain--link");
+    if (domainLink) {
+      domainLink.setAttribute("aria-label", `${title} · ${visitWebsite}`);
+    }
     for (const storeLink of card.querySelectorAll(".project-cta--store")) {
       const storeName = storeLink.dataset.store ?? storeLink.textContent.trim();
-      storeLink.setAttribute("aria-label", `${title} · ${storeName} · ${comingSoon}`);
+      storeLink.setAttribute("aria-label", `${title} · ${storeName}`);
     }
   }
 
